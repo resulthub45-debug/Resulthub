@@ -9806,7 +9806,7 @@ function blockUI(note){
   if(b){var bt0=b.querySelector('.rhl-bd');if(bt0)bt0.textContent=txt;return}
   popStyle();tplStyle();
   b=document.createElement('div');b.id='rhBlock';b.className='rhRoot';b.setAttribute('role','alertdialog');b.setAttribute('aria-modal','true');
-  b.setAttribute('style','position:fixed;inset:0;z-index:100003;background:rgba(0,12,45,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:8px;font-family:Roboto,"Segoe UI",system-ui,Arial,sans-serif');
+  b.setAttribute('style','position:fixed;inset:0;z-index:100003;background:rgba(0,12,45,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:12px;font-family:Roboto,"Segoe UI",system-ui,Arial,sans-serif');
   var c=document.createElement('div');c.className='rhl';
   c.style.setProperty('--c1',K.c1);c.style.setProperty('--c2',K.c2);c.style.setProperty('--ac',K.ac);c.style.setProperty('--col',K.col);
   var tp=document.createElement('div');tp.className='rhl-tp';tp.innerHTML=svgTop(K);
@@ -9821,6 +9821,7 @@ function blockUI(note){
   var bs=document.createElement('div');bs.className='rhl-bs';bs.textContent='MFUMO WA MATOKEO';
   bw.appendChild(bn);bw.appendChild(bs);br.appendChild(lg);br.appendChild(bw);tp.appendChild(br);
   var pg=document.createElement('div');pg.className='rhl-pg';
+  if(ic&&ic.href){var wm=document.createElement('img');wm.className='rhl-wm';wm.alt='';wm.setAttribute('aria-hidden','true');wm.src=ic.href;pg.appendChild(wm)}
   var dt='';try{dt=new Date().toLocaleDateString('sw-TZ',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
   var mt=document.createElement('div');mt.className='rhl-mt';
   var to=document.createElement('div');to.className='rhl-to';to.appendChild(document.createTextNode('Kwa:'));
@@ -9830,8 +9831,8 @@ function blockUI(note){
   mt.appendChild(to);mt.appendChild(dd);pg.appendChild(mt);
   var sj=document.createElement('div');sj.className='rhl-sj';
   var tg=document.createElement('span');tg.className='rhl-tg';tg.textContent=K.tag;
-  var ti=document.createElement('div');ti.className='rhl-ti';ti.textContent='Huduma imesitishwa';
-  sj.appendChild(tg);sj.appendChild(ti);pg.appendChild(sj);
+  var ti=document.createElement('div');ti.className='rhl-ti';ti.textContent='KUSITISHIWA HUDUMA';
+  sj.appendChild(ti);pg.appendChild(sj);
   var sc=document.createElement('div');sc.className='rhl-sc';
   var bd=document.createElement('div');bd.className='rhl-bd';bd.textContent=txt;sc.appendChild(bd);
   var rbox=document.createElement('div');rbox.className='rhl-rp';
@@ -9842,10 +9843,8 @@ function blockUI(note){
   rbox.appendChild(rl);rbox.appendChild(rtx);rbox.appendChild(rsd);rbox.appendChild(rst);sc.appendChild(rbox);
   var sg=document.createElement('div');sg.className='rhl-sg';
   var si=document.createElement('i');si.textContent='ResultHub Team';
-  var sb=document.createElement('b');sb.textContent='ResultHub Team';
-  var ss=document.createElement('span');ss.textContent='Msimamizi wa Mfumo';
-  sg.appendChild(si);sg.appendChild(sb);sg.appendChild(ss);sc.appendChild(sg);
-  pg.appendChild(sc);
+  sg.appendChild(si);
+  sc.appendChild(sg);pg.appendChild(sc);
   var ft=document.createElement('div');ft.className='rhl-ft';
   var re=document.createElement('button');re.type='button';re.className='rhl-ok';re.textContent='ANGALIA TENA';
   var out=document.createElement('button');out.type='button';out.textContent='TOKA';
@@ -9873,7 +9872,7 @@ function popStyle(){
   if(popCss)return;popCss=true;
   var s=document.createElement('style');
   s.textContent=
-  '#rhPop,#rhPop *{box-sizing:border-box;margin:0}#rhPop button{font-family:inherit;-webkit-appearance:none;appearance:none;outline:none}#rhPop{position:fixed;inset:0;z-index:100002;background:rgba(0,12,45,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;animation:rhPF .25s ease both;font-family:Roboto,"Segoe UI",system-ui,Arial,sans-serif}'+
+  '#rhPop,#rhPop *{box-sizing:border-box;margin:0}#rhPop button{font-family:inherit;-webkit-appearance:none;appearance:none;outline:none}#rhPop{position:fixed;inset:0;z-index:100002;background:rgba(0,12,45,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:12px;animation:rhPF .25s ease both;font-family:Roboto,"Segoe UI",system-ui,Arial,sans-serif}'+
   '#rhPop .rhp-pc{padding:0;border:0;position:relative;width:100%;max-width:390px;max-height:86vh;display:flex;flex-direction:column;background:#fff;color:#1b2430;border-radius:26px;overflow:hidden;box-shadow:0 30px 70px -10px rgba(0,10,40,.6);animation:rhPU .45s cubic-bezier(.2,1.2,.4,1) both}'+
   '#rhPop .rhp-ph{position:relative;padding:26px 20px 30px;color:#fff;text-align:center;background:linear-gradient(135deg,#00318d 0%,#1d5fd1 60%,#2f7be8 100%);overflow:hidden}'+
   '#rhPop .rhp-ph::before,#rhPop .rhp-ph::after{content:"";position:absolute;border-radius:50%;pointer-events:none}'+
@@ -9902,9 +9901,9 @@ function popStyle(){
   document.head.appendChild(s);
 }
 var KINDS={
-  maboresho:{ic:'🚀',tag:'MABORESHO',head:'MABORESHO MAPYA KWA WATEJA WETU',c1:'#064e3b',c2:'#16a34a',ac:'#f59e0b',col:'#0f7a3f'},
-  taarifa:{ic:'📢',tag:'TAARIFA',head:'TAARIFA KWA WATEJA WETU',c1:'#0b2a6b',c2:'#1d5fd1',ac:'#f59e0b',col:'#1d4ed8'},
-  kusitisha:{ic:'⛔',tag:'MUHIMU',head:'TAARIFA YA KUSITISHWA KWA HUDUMA',c1:'#1e293b',c2:'#c62828',ac:'#f97316',col:'#c62828'}
+  maboresho:{ic:'🚀',tag:'MABORESHO',head:'TAARIFA YA MABORESHO',c1:'#064e3b',c2:'#16a34a',ac:'#f59e0b',col:'#0f7a3f'},
+  taarifa:{ic:'📢',tag:'TAARIFA',head:'TAARIFA MUHIMU',c1:'#0b2a6b',c2:'#1d5fd1',ac:'#f59e0b',col:'#1d4ed8'},
+  kusitisha:{ic:'⛔',tag:'MUHIMU',head:'KUSITISHIWA HUDUMA',c1:'#1e293b',c2:'#c62828',ac:'#f97316',col:'#c62828'}
 };
 function parseKind(t){var m=/^§(maboresho|taarifa|kusitisha)§/.exec(t||'');return m?{k:m[1],t:String(t).slice(m[0].length)}:{k:'taarifa',t:t||''}}
 var tplCss=false;
@@ -9912,7 +9911,7 @@ function tplStyle(){
   if(tplCss)return;tplCss=true;
   var s=document.createElement('style');
   s.textContent=
-  '.rhRoot .rhl{--w:min(98vw,calc((100vh - 16px)*.7071),460px);--w:min(98vw,calc((100dvh - 16px)*.7071),460px);position:relative;width:var(--w);aspect-ratio:210/297;container-type:inline-size;display:flex;flex-direction:column;background:#fff;color:#1b2b43;border-radius:1.4cqw;overflow:hidden;box-shadow:0 30px 70px -10px rgba(0,10,40,.65);animation:rhPU .45s cubic-bezier(.2,1.2,.4,1) both}'+
+  '.rhRoot .rhl{--w:min(calc(100vw - 24px),460px);--h:calc(100vh - 24px);--h:calc(100dvh - 24px);position:relative;width:var(--w);height:var(--h);max-height:940px;container-type:inline-size;display:flex;flex-direction:column;background:#fff;color:#1b2b43;border-radius:1.4cqw;overflow:hidden;box-shadow:0 30px 70px -10px rgba(0,10,40,.65);animation:rhPU .45s cubic-bezier(.2,1.2,.4,1) both}'+
   '.rhRoot .rhl-tp{position:relative;flex:none;line-height:0}'+
   '.rhRoot .rhl-tp svg,.rhRoot .rhl-bt svg{display:block;width:100%;height:auto}'+
   '.rhRoot .rhl-br{position:absolute;left:5.5cqw;top:3.6cqw;display:flex;align-items:center;gap:2.6cqw;line-height:1.1;color:#fff}'+
@@ -9920,16 +9919,17 @@ function tplStyle(){
   '.rhRoot .rhl-bn{font:800 max(13px,4.1cqw)/1.05 Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.06em}'+
   '.rhRoot .rhl-bs{font-weight:500;font-size:max(9px,2.2cqw);letter-spacing:.18em;opacity:.9;margin-top:.7cqw}'+
   '.rhRoot .rhl-x{position:absolute;z-index:3;right:2.6cqw;top:2.6cqw;width:max(28px,7cqw);height:max(28px,7cqw);border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#12263f;font-size:max(13px,3.4cqw);font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1}'+
-  '.rhRoot .rhl-pg{flex:1;min-height:0;display:flex;flex-direction:column;padding:3.4cqw 7cqw 0}'+
+  '.rhRoot .rhl-pg{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:3.4cqw 7cqw 0}'+
+  '.rhRoot .rhl-pg>*{position:relative;z-index:1}.rhRoot .rhl-pg>.rhl-wm{position:absolute;z-index:0;left:50%;top:50%;width:64cqw;height:64cqw;transform:translate(-50%,-50%);opacity:.08;object-fit:contain;pointer-events:none;border-radius:0;background:none;padding:0}'+
   '.rhRoot .rhl-mt{display:flex;justify-content:space-between;align-items:flex-end;gap:3cqw;margin-bottom:3cqw}'+
   '.rhRoot .rhl-to{font-size:max(10.5px,2.7cqw);color:#6b7686;line-height:1.35}.rhRoot .rhl-to b{display:block;color:var(--col);font-weight:800;font-size:max(12.5px,3.5cqw);letter-spacing:.02em}'+
   '.rhRoot .rhl-dt{font-size:max(10.5px,2.7cqw);color:#6b7686;white-space:nowrap}.rhRoot .rhl-dt b{color:var(--col)}'+
-  '.rhRoot .rhl-sj{flex:none;display:flex;align-items:center;gap:2.2cqw;margin-bottom:2.6cqw}'+
+  '.rhRoot .rhl-sj{flex:none;display:flex;align-items:center;justify-content:center;margin-bottom:2.6cqw}'+
   '.rhRoot .rhl-tg{flex:none;font-weight:800;font-size:max(9.5px,2.3cqw);letter-spacing:.16em;color:#fff;background:var(--col);padding:.9cqw 2.6cqw;border-radius:.8cqw}'+
-  '.rhRoot .rhl-ti{font-weight:800;font-size:max(13.5px,4cqw);line-height:1.2;color:#12263f;word-break:break-word}'+
+  '.rhRoot .rhl-ti{font-family:"Dancing Script","Segoe Script","Lucida Handwriting",cursive;font-weight:600;font-size:max(19px,6.4cqw);line-height:1.15;color:var(--col);word-break:break-word;text-align:center}'+
   '.rhRoot .rhl-sc{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border-top:.35cqw solid var(--col);padding:2.8cqw 1cqw 0 0}'+
   '.rhRoot .rhl-bd{white-space:pre-wrap;word-break:break-word;font-size:max(12.5px,3.5cqw);line-height:1.62;font-weight:500;color:#1b2b43}'+
-  '.rhRoot .rhl-sg{margin-top:3.6cqw}.rhRoot .rhl-sg i{display:block;font:italic 400 max(17px,5.6cqw)/1 "Segoe Script","Brush Script MT","Lucida Handwriting",cursive;color:var(--col)}'+
+  '.rhRoot .rhl-sg{flex:none;padding-top:11cqw;padding-bottom:2cqw;text-align:center}.rhRoot .rhl-sg i{display:block;font:italic 600 max(16px,5cqw)/1.1 \"Dancing Script\","Segoe Script","Brush Script MT","Lucida Handwriting",cursive;font-style:italic;transform:skewX(-9deg);color:var(--col)}'+
   '.rhRoot .rhl-sg b{display:block;margin-top:1cqw;font-size:max(11.5px,3.1cqw);color:#12263f;font-weight:800}.rhRoot .rhl-sg span{font-size:max(10px,2.6cqw);color:#6b7686}'+
   '.rhRoot .rhl-rp{margin-top:3.4cqw}.rhRoot .rhl-rp label{display:block;font-size:max(10.5px,2.7cqw);font-weight:800;letter-spacing:.08em;color:var(--col);margin-bottom:1.2cqw}'+
   '.rhRoot .rhl-rp textarea{width:100%;min-height:14cqw;border:1.5px solid #cbd5e1;border-radius:1.8cqw;padding:2cqw 2.6cqw;font-size:max(13px,3.5cqw);line-height:1.4;font-family:inherit;color:#12263f;background:#f8fafc;resize:none;outline:none}'+
@@ -9937,8 +9937,8 @@ function tplStyle(){
   '.rhRoot .rhl-sd{margin-top:1.8cqw;width:100%;min-height:max(40px,9.5cqw);border:0;border-radius:1.8cqw;background:var(--col);color:#fff;font-weight:800;font-size:max(12.5px,3.4cqw);font-family:inherit;letter-spacing:.1em;cursor:pointer}'+
   '.rhRoot .rhl-sd:disabled{opacity:.6}'+
   '.rhRoot .rhl-st{margin-top:1.2cqw;font-size:max(11px,2.9cqw);font-weight:600;min-height:1.1em}'+
-  '.rhRoot .rhl-ft{flex:none;padding:2.6cqw 7cqw 2.2cqw}'+
-  '.rhRoot .rhl-ok{display:block;width:100%;min-height:max(42px,10.5cqw);border:0;border-radius:1.8cqw;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font:800 max(13.5px,3.7cqw)/1 Roboto,Arial,sans-serif;letter-spacing:.14em;cursor:pointer}'+
+  '.rhRoot .rhl-ft{flex:none;padding:2cqw 7cqw 1.8cqw}'+
+  '.rhRoot .rhl-ok{display:block;width:100%;min-height:max(34px,8cqw);border:0;border-radius:1.6cqw;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font:800 max(12px,3.1cqw)/1 Roboto,Arial,sans-serif;letter-spacing:.12em;cursor:pointer}'+
   '.rhRoot .rhl-ok:active,.rhRoot .rhl-sd:active{transform:scale(.98)}'+
   '.rhRoot .rhl-nx{margin-top:1.4cqw;text-align:center;font-size:max(10px,2.6cqw);color:#6b7686}'+
   '.rhRoot .rhl-bt{flex:none;line-height:0}'+
@@ -9988,6 +9988,7 @@ function nextPop(){
   bw.appendChild(bn);bw.appendChild(bs);br.appendChild(lg);br.appendChild(bw);tp.appendChild(br);
   var x=document.createElement('button');x.type='button';x.className='rhl-x';x.setAttribute('aria-label','Funga');x.textContent='✕';tp.appendChild(x);
   var pg=document.createElement('div');pg.className='rhl-pg';
+  if(ic&&ic.href){var wm=document.createElement('img');wm.className='rhl-wm';wm.alt='';wm.setAttribute('aria-hidden','true');wm.src=ic.href;pg.appendChild(wm)}
   var dt='';try{if(m.at)dt=new Date(m.at).toLocaleDateString('sw-TZ',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
   if(!dt||dt==='Invalid Date'){try{dt=new Date().toLocaleDateString('sw-TZ',{day:'numeric',month:'long',year:'numeric'})}catch(e){dt=''}}
   var mt=document.createElement('div');mt.className='rhl-mt';
@@ -10001,7 +10002,7 @@ function nextPop(){
   var ti=document.createElement('div');ti.className='rhl-ti';
   var showTi=pk.t&&pk.t.trim().toLowerCase()!==K.head.toLowerCase();
   ti.textContent=showTi?pk.t:K.head;
-  sj.appendChild(tg);sj.appendChild(ti);pg.appendChild(sj);
+  sj.appendChild(ti);pg.appendChild(sj);
   var sc=document.createElement('div');sc.className='rhl-sc';
   var bd=document.createElement('div');bd.className='rhl-bd';bd.textContent=personalize(m.body,NM);sc.appendChild(bd);
   var rtx=null,rsd=null,rst=null;
@@ -10015,10 +10016,8 @@ function nextPop(){
   }
   var sg=document.createElement('div');sg.className='rhl-sg';
   var si=document.createElement('i');si.textContent='ResultHub Team';
-  var sb=document.createElement('b');sb.textContent='ResultHub Team';
-  var ss=document.createElement('span');ss.textContent='Msimamizi wa Mfumo';
-  sg.appendChild(si);sg.appendChild(sb);sg.appendChild(ss);sc.appendChild(sg);
-  pg.appendChild(sc);
+  sg.appendChild(si);
+  sc.appendChild(sg);pg.appendChild(sc);
   var ft=document.createElement('div');ft.className='rhl-ft';
   var ok=document.createElement('button');ok.type='button';ok.className='rhl-ok';ok.textContent='SAWA, NIMEELEWA';
   ft.appendChild(ok);
