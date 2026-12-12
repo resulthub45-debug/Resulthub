@@ -9799,10 +9799,12 @@ RH.flush=function(){
   });
 };
 /* ----- Skrini ya kusitishwa ----- */
+var BLKNAME='';
+RH.block=function(u,note,nm){USER=u;BLKNAME=nm||'';blockUI(note||'')};
 function blockUI(note){
   var b=document.getElementById('rhBlock');
-  var K=KINDS.kusitisha,NM=myName();
-  var txt=personalize('Habari {jina},\n\nHuduma yako imesitishwa.'+(note?'\nSababu: '+note+'.':'')+'\n\nHuwezi kuendelea kutumia app hadi msimamizi atakapowasha huduma yako. Ukimaliza, unaweza kutuma jibu hapa chini au kubonyeza "ANGALIA TENA".',NM);
+  var K=KINDS.kusitisha,NM=BLKNAME||myName();
+  var txt=personalize('Habari {jina},\nHuduma yako imesitishwa.'+(note?'\nSababu: '+note+'.':'')+'\nTuma jibu hapa chini, au bonyeza "ANGALIA TENA" baada ya msimamizi kuwasha huduma yako.',NM);
   if(b){var bt0=b.querySelector('.rhl-bd');if(bt0)bt0.textContent=txt;return}
   popStyle();tplStyle();
   b=document.createElement('div');b.id='rhBlock';b.className='rhRoot';b.setAttribute('role','alertdialog');b.setAttribute('aria-modal','true');
@@ -9851,9 +9853,9 @@ function blockUI(note){
   out.style.cssText='display:block;width:100%;margin-top:1.6cqw;min-height:max(36px,8.5cqw);border:0;border-radius:1.8cqw;background:#eef1f6;color:#44546a;font-weight:700;font-size:max(12px,3.2cqw);font-family:inherit;letter-spacing:.1em;cursor:pointer';
   ft.appendChild(re);ft.appendChild(out);
   var bt=document.createElement('div');bt.className='rhl-bt';bt.innerHTML=svgBot(K);
-  c.appendChild(tp);c.appendChild(pg);c.appendChild(ft);c.appendChild(bt);b.appendChild(c);document.body.appendChild(b);
+  c.appendChild(tp);c.appendChild(pg);c.appendChild(ft);c.appendChild(bt);b.appendChild(c);document.body.appendChild(b);sc.scrollTop=0;
   re.onclick=function(){re.disabled=true;RH.tick(true).then(function(){re.disabled=false},function(){re.disabled=false})};
-  out.onclick=function(){window.__rhStale=1;window.__rhNoSave=1;try{RHPart.park()}catch(e){}try{localStorage.removeItem('kd_session')}catch(e){}location.reload()};
+  out.onclick=function(){var ss=null;try{ss=localStorage.getItem('kd_session')}catch(e){}if(!ss){unblockUI();return}window.__rhStale=1;window.__rhNoSave=1;try{RHPart.park()}catch(e){}try{localStorage.removeItem('kd_session')}catch(e){}location.reload()};
   rsd.onclick=function(){
     var v=rtx.value.trim();
     if(!v){rst.style.color='#d92d20';rst.textContent='Andika jibu kwanza.';return}
@@ -9926,13 +9928,13 @@ function tplStyle(){
   '.rhRoot .rhl-dt{font-size:max(10.5px,2.7cqw);color:#6b7686;white-space:nowrap}.rhRoot .rhl-dt b{color:var(--col)}'+
   '.rhRoot .rhl-sj{flex:none;display:flex;align-items:center;justify-content:center;margin-bottom:2.6cqw}'+
   '.rhRoot .rhl-tg{flex:none;font-weight:800;font-size:max(9.5px,2.3cqw);letter-spacing:.16em;color:#fff;background:var(--col);padding:.9cqw 2.6cqw;border-radius:.8cqw}'+
-  '.rhRoot .rhl-ti{font-family:"Dancing Script","Segoe Script","Lucida Handwriting",cursive;font-weight:600;font-size:max(19px,6.4cqw);line-height:1.15;color:var(--col);word-break:break-word;text-align:center}'+
+  '.rhRoot .rhl-ti{font-style:normal;font-weight:800;font-size:max(16px,4.8cqw);line-height:1.2;color:var(--col);word-break:break-word;text-align:center}'+
   '.rhRoot .rhl-sc{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border-top:.35cqw solid var(--col);padding:2.8cqw 1cqw 0 0}'+
   '.rhRoot .rhl-bd{white-space:pre-wrap;word-break:break-word;font-size:max(12.5px,3.5cqw);line-height:1.62;font-weight:500;color:#1b2b43}'+
-  '.rhRoot .rhl-sg{flex:none;padding-top:11cqw;padding-bottom:2cqw;text-align:center}.rhRoot .rhl-sg i{display:block;font:italic 600 max(16px,5cqw)/1.1 \"Dancing Script\","Segoe Script","Brush Script MT","Lucida Handwriting",cursive;font-style:italic;transform:skewX(-9deg);color:var(--col)}'+
+  '.rhRoot#rhBlock .rhl-sg{padding-top:2cqw}.rhRoot .rhl-sg{flex:none;padding-top:11cqw;padding-bottom:2cqw;text-align:center}.rhRoot .rhl-sg i{display:block;font:italic 600 max(16px,5cqw)/1.1 \"Dancing Script\","Segoe Script","Brush Script MT","Lucida Handwriting",cursive;font-style:italic;transform:skewX(-9deg);color:var(--col)}'+
   '.rhRoot .rhl-sg b{display:block;margin-top:1cqw;font-size:max(11.5px,3.1cqw);color:#12263f;font-weight:800}.rhRoot .rhl-sg span{font-size:max(10px,2.6cqw);color:#6b7686}'+
   '.rhRoot .rhl-rp{margin-top:3.4cqw}.rhRoot .rhl-rp label{display:block;font-size:max(10.5px,2.7cqw);font-weight:800;letter-spacing:.08em;color:var(--col);margin-bottom:1.2cqw}'+
-  '.rhRoot .rhl-rp textarea{width:100%;min-height:14cqw;border:1.5px solid #cbd5e1;border-radius:1.8cqw;padding:2cqw 2.6cqw;font-size:max(13px,3.5cqw);line-height:1.4;font-family:inherit;color:#12263f;background:#f8fafc;resize:none;outline:none}'+
+  '.rhRoot .rhl-rp textarea{box-sizing:border-box;width:100%;min-height:11cqw;border:1.5px solid #cbd5e1;border-radius:1.8cqw;padding:2cqw 2.6cqw;font-size:max(13px,3.5cqw);line-height:1.4;font-family:inherit;color:#12263f;background:#f8fafc;resize:none;outline:none}'+
   '.rhRoot .rhl-rp textarea:focus{border-color:var(--col);background:#fff}'+
   '.rhRoot .rhl-sd{margin-top:1.8cqw;width:100%;min-height:max(40px,9.5cqw);border:0;border-radius:1.8cqw;background:var(--col);color:#fff;font-weight:800;font-size:max(12.5px,3.4cqw);font-family:inherit;letter-spacing:.1em;cursor:pointer}'+
   '.rhRoot .rhl-sd:disabled{opacity:.6}'+
@@ -10053,6 +10055,7 @@ RH.tick=function(manual){
     if(s&&s.found){
       if(s.status==='suspended'){RH.setSusp(USER,s.note||'');blockUI(s.note||'');return}
       RH.setSusp(USER,null);unblockUI();
+      var ss2=null;try{ss2=localStorage.getItem('kd_session')}catch(e){}if(!ss2)return;
     }else if(s===null){
       var c=RH.getSusp(USER);
       if(c!==null){blockUI(c);return}
@@ -10226,7 +10229,7 @@ setTimeout(function(){if(swd){location.reload();return}H.remove();document.docum
 show('Inaangalia...',true);
 RH.cloud('rh_check',{p_username:user,p_hash:h}).then(function(c){
 if(c&&c.found){
-if(c.status==='suspended'){RH.setSusp(user,c.note||'');show(RH.suspMsg(c.note));return}
+if(c.status==='suspended'){RH.setSusp(user,c.note||'');show('');RH.block(user,c.note||'',c.name||(lu&&lu.name)||'');return}
 RH.setSusp(user,null);
 if(!c.hash_ok){show(BAD);return}
 users[user]={name:c.name||(lu&&lu.name)||user,phone:c.phone||(lu&&lu.phone)||'',pass:h};saveUsers(users);
@@ -10235,7 +10238,7 @@ if(!localOk){show(BAD);return}
 RH.cloud('rh_register',{p_username:user,p_name:lu.name,p_phone:lu.phone,p_hash:lu.pass});
 }else{
 if(!localOk){show(BAD);return}
-var cs=RH.getSusp(user);if(cs!==null){show(RH.suspMsg(cs));return}
+var cs=RH.getSusp(user);if(cs!==null){show('');RH.block(user,cs,(lu&&lu.name)||'');return}
 }
 enter();
 });
