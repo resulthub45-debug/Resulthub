@@ -3661,7 +3661,7 @@ var EN={
 'Matokeo Yaliyohifadhiwa':'Saved Results','Hakuna bado. Bonyeza Ingiza Matokeo kuanza.':'Nothing yet. Tap Enter Results to start.',
 'Hakuna matokeo bado.':'No results yet.','Anza kwa kuchagua darasa na masomo.':'Start by choosing a class and subjects.',
 'Ingiza matokeo hapa':'Enter results here','MATOKEO MAPYA':'NEW RESULTS','ONGEZA MWANAFUNZI':'ADD STUDENT',
-'Waliofaulu':'Passed','Waliofeli':'Failed',
+'Daraja la wastani':'Average grade','Waliofaulu':'Passed','Waliofeli':'Failed',
 
 /* ===== Mchawi wa matokeo mapya ===== */
 'HATUA 1: Chagua Darasa':'STEP 1: Choose Class','Gusa darasa unaloingizia matokeo. Linaamua masomo ya kawaida.':'Tap the class you are entering results for. It decides the default subjects.',
@@ -3745,7 +3745,7 @@ var EN={
 'Angalizo: hujapakia saini ya mwalimu wala jina lake. Ripoti zitatoka bila saini. Unataka kuendelea?':'Note: you have not uploaded the teacher\'s signature or name. Reports will print without a signature. Do you want to continue?',
 
 /* ===== Backup na Mipangilio ===== */
-'Data yako':'Your data','HIFADHI BACKUP':'SAVE BACKUP','REJESHA DATA':'RESTORE DATA','REJESHA':'RESTORE',
+'Data yako':'Your data','Omba na uone hali ya ombi':'Request and check status','HIFADHI BACKUP':'SAVE BACKUP','REJESHA DATA':'RESTORE DATA','REJESHA':'RESTORE',
 'Backup ni faili la JSON lenye matokeo yote, mipangilio na nembo. Lihifadhi mahali salama (WhatsApp, Drive, au kompyuta).':'A backup is a JSON file with all results, settings and the logo. Keep it somewhere safe (WhatsApp, Drive or a computer).',
 'Backup imehifadhiwa kwenye simu.':'Backup saved on the phone.','Faili si sahihi.':'Invalid file.','Faili hili si backup ya ResultHub.':'This file is not a ResultHub backup.',
 'Data imerejeshwa.':'Data restored.','Faili halikusomeka.':'The file could not be read.',
@@ -4705,10 +4705,11 @@ function syAuth(){
 }
 /* ===== Templates: ombi na hali ===== */
 (function(){
-var b=document.createElement('button'),d=document.createElement('dialog'),ST={pending:'Linasubiri idhini',approved:'Imeidhinishwa',rejected:'Imekataliwa',revoked:'Imefungwa'};
-b.id='tpBtn';b.type='button';b.textContent='Templates';
-b.style.cssText='position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:0;border-radius:20px;background:#14306b;color:#fff;font-weight:700;display:none';
-d.style.cssText='width:min(92vw,460px);max-height:80vh;border:0;border-radius:16px;padding:16px;background:#fff;color:#111';
+var d=document.createElement('dialog'),ST={pending:'Linasubiri idhini',approved:'Imeidhinishwa',rejected:'Imekataliwa',revoked:'Imefungwa'};
+d.id='tpDlg';
+var c=document.createElement('style');
+c.textContent='#tpDlg{width:min(92vw,440px);max-height:80vh;margin:auto;border:0;border-radius:20px;padding:20px;box-sizing:border-box;background:#fff;color:#1b2b43;font:15px/1.55 Roboto,"Segoe UI",system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,10,40,.35)}#tpDlg::backdrop{background:rgba(0,12,45,.55)}#tpDlg h3{margin:0 0 10px;font-size:19px;color:#14306b}#tpDlg button{min-height:42px;padding:0 18px;margin-top:8px;border:0;border-radius:12px;background:#14306b;color:#fff;font:700 14px inherit;cursor:pointer}#tpDlg button[data-close]{display:block;width:100%;margin-top:16px;background:#eef1f6;color:#14306b}';
+document.head.appendChild(c);
 function h(x){return String(x).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function load(tpl){
   var a=syAuth();if(!a)return;
@@ -4721,10 +4722,39 @@ function load(tpl){
       (!t.status||t.status==='rejected'?'<br><button data-t="'+t.id+'">Omba</button>':'')+'</div>'}).join(''):'<p>Hakuna templates bado.</p>')+'<button data-close>Funga</button>';
   });
 }
-b.onclick=function(){load();d.showModal()};
-d.onclick=function(e){var x=e.target;if(x.hasAttribute('data-close'))d.close();else if(x.dataset.t)load(x.dataset.t)};
-document.body.appendChild(b);document.body.appendChild(d);
-setInterval(function(){b.style.display=syAuth()?'block':'none'},1500);
+/* Onyo la ruhusa kwenye hatua ya mwisho ya kutengeneza jedwali. Halizuii: mtumiaji anaweza kuendelea. */
+var GO=null,ASK=null,BUSY=false;
+function nz(x){return String(x||'').replace(/\s+/g,' ').trim().toLowerCase()}
+function warn(msg,canAsk){
+  d.innerHTML='<h3>Ruhusa ya template</h3><p>'+msg+'</p>'+(canAsk?'<button data-ask style="display:block;width:100%">Omba ruhusa</button>':'')+
+    '<button data-go style="display:block;width:100%">Endelea kutengeneza jedwali</button><button data-close>Ghairi</button>';
+  if(!d.open)d.showModal();
+}
+window.rhTplGate=function(cls,exam,go){
+  var a=syAuth();if(!a)return go();
+  if(BUSY)return;BUSY=true;GO=go;ASK=null;
+  RH.cloud('rh_templates_app',{p_owner:a.o,p_who:a.w,p_template:null},4000).then(function(r){
+    BUSY=false;
+    if(r&&r.wait)return warn('Akaunti yako inasubiri kuthibitishwa na msimamizi. Utaweza kuomba ruhusa ya template baada ya kuthibitishwa.',false);
+    var t=(r&&r.ok&&r.list||[]).filter(function(x){return Number(x.cls)===Number(cls)&&nz(x.exam)===nz(exam)})[0];
+    if(!t||t.status==='approved')return go();
+    var head='Huna ruhusa ya template ya <b>Darasa '+Number(cls)+' – '+h(exam)+'</b>. ';
+    if(t.status==='pending')return warn(head+'Ombi lako linasubiri idhini ya msimamizi.',false);
+    if(t.status==='revoked')return warn(head+'Ruhusa imefungwa. Wasiliana na msimamizi.',false);
+    ASK=t.id;warn(head+'Tafadhali omba ruhusa.',true);
+  });
+};
+window.rhTemplates=function(){if(!syAuth())return;load();if(!d.open)d.showModal()};
+d.onclick=function(e){var x=e.target;
+  if(x.hasAttribute('data-go')){d.close();if(GO)GO();GO=null;return}
+  if(x.hasAttribute('data-ask')){
+    var a=syAuth();if(!a)return;x.disabled=true;
+    RH.cloud('rh_templates_app',{p_owner:a.o,p_who:a.w,p_template:ASK}).then(function(r){
+      if(r&&r.ok)warn('Ombi lako limetumwa. Subiri idhini ya msimamizi.',false);
+      else warn('Ombi halikutumwa. Hakikisha una intaneti, kisha jaribu tena.',true);
+    });return}
+  if(x.hasAttribute('data-close'))d.close();else if(x.dataset.t)load(x.dataset.t)};
+document.body.appendChild(d);
 })();
 function syMv(x){return x===undefined?'':(x===null?'-':String(x));}
 /* Taarifa za shule huambatanishwa na meta ya seti ili ziweze kufika kwenye kifaa cha mwalimu. */
@@ -4925,6 +4955,8 @@ function gradeOf(v,max){
 }
 /* Darasa la 6 na 7 tu: daraja la mwanafunzi kwa JUMLA ya alama (masomo 6 x 50 = 300): A 241+, B 181+, C 121+, D 61+, E 0+ */
 function totCls(c){c=Number(c);return c===6||c===7;}
+/* Darasa la 1-5 hawahesabiwi waliofaulu: huonyeshwa daraja tu */
+function noPass(set){var c=Number(set&&set.cls);return c>=1&&c<=5;}
 /* Hali kwenye ripoti: darasa la 1-5 huonyesha Daraja; la 6-7 hubaki Amefaulu/Hajafaulu */
 function halTxt(set,r){var c=Number(set&&set.cls);if(c>=1&&c<=5)return 'Daraja '+r.grade;return r.pass?'Amefaulu':'Hajafaulu';}
 function clsCfg(c){return CFG.cls&&CFG.cls[Number(c)]?CFG.cls[Number(c)]:{thr:CFG.c7,pass:CFG.c7Pass};}
@@ -5310,7 +5342,7 @@ function hsData(set){
   var rows=calc(set),n=rows.length,sr=satRows(set,rows),m=sr.length;
   var avg=m?r2(sr.reduce(function(a,r){return a+r.avg;},0)/m):0;
   var ps=sr.filter(function(r){return r.pass;}).length;
-  return {n:n,a:avg,p:m?Math.round(ps/m*100):0,t:setTitle(set)};
+  return {n:n,a:avg,p:m?Math.round(ps/m*100):0,t:setTitle(set),np:noPass(set),g:m?overallGrade(set,avg):'–'};
 }
 function hsDots(len){
   var h='';for(var k=0;k<len;k++)h+='<i'+(k===HS.i?' class="on"':'')+'></i>';
@@ -5321,8 +5353,8 @@ function homeStats(){
   if(!HS.init){var c=cur();for(var k=0;k<list.length;k++){if(c&&list[k].id===c.id){HS.i=k;break;}}HS.init=true;}
   if(HS.i>=list.length)HS.i=0;
   var d=hsData(list[HS.i]);
-  HS.n=d.n;HS.a=d.a;HS.p=d.p;
-  return '<div class="hsw" id="hsw"><div class="hsi" id="hsi"><div class="hstats"><div class="hs1"><b id="hsn">'+d.n+'</b><span>Wanafunzi</span></div><div class="hs2"><b id="hsa">'+fmtA(d.a)+'</b><span>Wastani</span></div><div class="hs3"><b id="hsp">'+d.p+'%</b><span>Waliofaulu</span></div></div>'+
+  HS.n=d.n;HS.a=d.a;HS.p=d.p;HS.np=d.np;HS.g=d.g;
+  return '<div class="hsw" id="hsw"><div class="hsi" id="hsi"><div class="hstats"><div class="hs1"><b id="hsn">'+d.n+'</b><span>Wanafunzi</span></div><div class="hs2"><b id="hsa">'+fmtA(d.a)+'</b><span>Wastani</span></div><div class="hs3"><b id="hsp">'+(d.np?d.g:d.p+'%')+'</b><span id="hspl">'+(d.np?'Daraja la wastani':'Waliofaulu')+'</span></div></div>'+
     '<p class="hsl" id="hst">'+ic('folder-open')+' '+esc(d.t)+'</p>'+hsDots(list.length)+'</div></div>';
 }
 function hsCount(el,from,to,dec,suf){
@@ -5343,20 +5375,21 @@ function hsNext(){
   HS.busy=true;setTimeout(function(){HS.busy=false;},1000);
   HS.i=(HS.i+1)%list.length;
   var d=hsData(list[HS.i]),from={n:HS.n,a:HS.a,p:HS.p};
-  HS.n=d.n;HS.a=d.a;HS.p=d.p;
+  HS.n=d.n;HS.a=d.a;HS.p=d.p;HS.np=d.np;HS.g=d.g;
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function apply(){
-    var t=document.getElementById('hst'),dt=document.getElementById('hsd');
+    var t=document.getElementById('hst'),dt=document.getElementById('hsd'),pl=document.getElementById('hspl');
+    if(pl){pl.textContent=d.np?'Daraja la wastani':'Waliofaulu';try{I18N.scan(pl);}catch(e){}}
     if(t)t.innerHTML=ic('folder-open')+' '+esc(d.t);
     if(dt)dt.outerHTML=hsDots(list.length);
     if(reduce){
       var n=document.getElementById('hsn'),a=document.getElementById('hsa'),p=document.getElementById('hsp');
-      if(n)n.textContent=d.n;if(a)a.textContent=fmtA(d.a);if(p)p.textContent=d.p+'%';
+      if(n)n.textContent=d.n;if(a)a.textContent=fmtA(d.a);if(p)p.textContent=d.np?d.g:d.p+'%';
       return;
     }
     hsCount(document.getElementById('hsn'),0,d.n,0,'');
     hsCount(document.getElementById('hsa'),0,d.a,2,'');
-    hsCount(document.getElementById('hsp'),0,d.p,0,'%');
+    if(d.np){var g=document.getElementById('hsp');if(g)g.textContent=d.g;}else hsCount(document.getElementById('hsp'),0,d.p,0,'%');
   }
   if(reduce||!w.animate){apply();return;}
   var out=w.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-40px)',opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});
@@ -5373,7 +5406,7 @@ function hsIntro(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   hsCount(document.getElementById('hsn'),0,HS.n,0,'');
   hsCount(document.getElementById('hsa'),0,HS.a,2,'');
-  hsCount(document.getElementById('hsp'),0,HS.p,0,'%');
+  if(!HS.np)hsCount(document.getElementById('hsp'),0,HS.p,0,'%');
 }
 function hsStart(){
   clearInterval(HS.t);HS.t=null;
@@ -5534,7 +5567,7 @@ function prnPaper(k){
     L.forEach(function(g,i){var x=13+i*15,h=(sr.length&&mx)?Math.max(2,cn[g]/mx*54):[48,38,28,18,9][i];
       o+=R(x,96-h,11,h,C[i],'rx="1.2"')+T(x+5.5,102,3.6,'#475569',g,B+' '+M)+(sr.length?T(x+5.5,96-h-2,3.4,'#0f172a',cn[g],B+' '+M):'');});
     var pc=sr.filter(function(r){return r.pass;}).length,av=sr.length?sr.reduce(function(a,r){return a+r.avg;},0)/sr.length:0;
-    var bx2=[['Wanafunzi',sr.length||'–'],['Wastani',sr.length?fmtA(av):'–'],['Waliofaulu',sr.length?Math.round(pc/sr.length*100)+'%':'–']];
+    var bx2=[['Wanafunzi',sr.length||'–'],['Wastani',sr.length?fmtA(av):'–'],noPass(st)?['Daraja',sr.length?overallGrade(st,av):'–']:['Waliofaulu',sr.length?Math.round(pc/sr.length*100)+'%':'–']];
     bx2.forEach(function(x,j){var X=5+j*29.5;o+=R(X,108,27,20,'#fff7ed','rx="2" stroke="#fdba74" stroke-width=".5"')+T(X+13.5,114,3,'#9a3412',x[0],M)+T(X+13.5,123,6.4,'#c2410c',x[1],B+' '+M);});
   }else if(kind===3){
     o+=R(0,0,96,22,KD[1],'rx="2"')+'<rect x="6" y="5" width="16" height="12" rx="2" fill="#fff"/>'+T(14,13.6,6.2,KD[1],'PDF',B+' '+M)
@@ -6242,7 +6275,8 @@ function sumListInner(){
   var satIds={};satRows(set,rows).forEach(function(r){satIds[r.s.id]=1;});
   if(k==='fail')list=list.filter(function(r){return !r.pass&&satIds[r.s.id];});
   var chips='';
-  if(gen){
+  if(gen&&noPass(set))list=rows.filter(function(r){return (r.s.gender==='M')===(k==='M');});
+  if(gen&&!noPass(set)){
     var base=rows.filter(function(r){return (r.s.gender==='M')===(k==='M');});
     var np=base.filter(function(r){return r.pass;}).length,nf=base.filter(function(r){return !r.pass&&satIds[r.s.id];}).length;
     list=base.filter(function(r){return SUMF==='all'||(SUMF==='pass'?r.pass:(!r.pass&&satIds[r.s.id]));});
@@ -6311,9 +6345,10 @@ function vSummary(){
   return head+
   '<div class="stats">'+
     '<div class="stat wide"><b>'+fmtA(cAvg)+'</b><span>Wastani wa Darasa (Daraja '+overallGrade(set,cAvg)+')</span></div>'+
-    '<div class="stat tap s-all" role="button" tabindex="0" data-act="sumlist" data-k="all"><b>'+n+'</b><span>Wanafunzi wote</span></div>'+
+    '<div class="stat tap s-all'+(noPass(set)?' wide':'')+'" role="button" tabindex="0" data-act="sumlist" data-k="all"><b>'+n+'</b><span>Wanafunzi wote</span></div>'+
+    (noPass(set)?'':
     '<div class="stat tap s-pass" role="button" tabindex="0" data-act="sumlist" data-k="pass"><b>'+passed+'</b><span>Waliofaulu</span></div>'+
-    '<div class="stat tap s-fail" role="button" tabindex="0" data-act="sumlist" data-k="fail"><b>'+(sn-passed)+'</b><span>Waliofeli</span></div>'+
+    '<div class="stat tap s-fail" role="button" tabindex="0" data-act="sumlist" data-k="fail"><b>'+(sn-passed)+'</b><span>Waliofeli</span></div>')+
     '<div class="stat tap s-M" role="button" tabindex="0" data-act="sumlist" data-k="M"><b>'+boys+'</b><span>Wavulana</span></div>'+
     '<div class="stat tap s-F" role="button" tabindex="0" data-act="sumlist" data-k="F"><b>'+girls+'</b><span>Wasichana</span></div>'+
     '<div class="stat s-hi"><b>'+fmtA(hi)+'</b><span>Wastani wa Juu</span></div>'+
@@ -6485,7 +6520,7 @@ function agBuild(c){
   var hd='<div class="ag-hd">'+c.logo+'<div class="ag-sc"><h2>'+c.sch+'</h2>'+(line?'<p>'+line+'</p>':'')+'</div>'+(qsv?'<div class="ag-qs"><span class="ag-qq">'+qsv+'</span><span class="ag-ql">SKANI KUHAKIKI</span></div>':'')+'</div><div class="ag-sp"><i></i><i></i><i></i></div>';
   var ti='<div class="ag-ti"><span>Ripoti ya Maendeleo ya Mwanafunzi</span></div>';
   var ini=String(st.name||'?').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase();
-  var sb='<div class="ag-st"><div class="ag-sl"><span class="ag-av">'+esc(ini)+'</span><div class="ag-sn"><small>Jina la Mwanafunzi</small><b>'+esc(st.name)+'</b></div></div>'+'<span></span>'+'<span class="ag-hl '+(r.pass?'ok':'no')+'">'+esc(halTxt(set,r))+'</span></div>';
+  var sb='<div class="ag-st"><div class="ag-sl"><span class="ag-av">'+esc(ini)+'</span><div class="ag-sn"><small>Jina la Mwanafunzi</small><b>'+esc(st.name)+'</b></div></div>'+'<span></span>'+'<span class="ag-hl '+(r.pass||noPass(set)?'ok':'no')+'">'+esc(halTxt(set,r))+'</span></div>';
   function cell(l,v,col){return '<div style="--c:'+col+'"><small>'+esc(l)+'</small><b>'+esc(v)+'</b></div>';}
   var inf='<div class="ag-if">'+cell('Darasa',c.rom,'#1553b5')+cell('Mwaka',set.year,'#12a150')+cell(examLbl(set.exam),set.exam,'#d97706')+cell('Tarehe ya Mtihani',dateTxt(set)||'-','#7c3aed')+'</div>';
   var gc=GCOL[r.grade]||'#0b2a6b';
@@ -6557,7 +6592,7 @@ function reportHTMLOld(set,r){
       F('Mwaka wa Masomo',set.year)+
       (set.month?F('Tarehe ya Mtihani',dateTxt(set)):'')+
       F(examLbl(set.exam),set.exam)+F('Darasa',['','I','II','III','IV','V','VI','VII'][Number(set.cls)]||String(set.cls))+
-      '<b>Hali:</b><span style="font-weight:700;color:'+(r.pass?'#12a150':'#dc2626')+'">'+halTxt(set,r)+'</span></div>'+
+      '<b>Hali:</b><span style="font-weight:700;color:'+(r.pass||noPass(set)?'#12a150':'#dc2626')+'">'+halTxt(set,r)+'</span></div>'+
     '<div class="rq-tw"><table class="rq-tbl"><colgroup><col style="width:7.6%"><col style="width:28.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:16.5%"><col style="width:22.4%"></colgroup>'+
       '<thead><tr><th>Na.</th><th>Somo</th><th>Alama</th><th>Daraja</th><th>Nafasi</th><th>Maoni</th></tr></thead><tbody>'+
       subs.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td class="l">'+esc(repSub(x.sj))+'</td><td>'+(x.ab?'–':x.m)+'</td><td>'+(x.ab?'–':x.g)+'</td><td class="sp">'+(x.ab?'–':ofN(x.p,n))+'</td><td class="l">'+(x.ab?'Hakufanya':esc(CFG.gradeDesc[x.g]))+'</td></tr>';}).join('')+
@@ -7007,6 +7042,7 @@ function vSettings(){
     (TCH?'':scard('grades','A–E na kiwango cha kufaulu (mf. 121 = C)'))+
     (can('backup')?scard('backup',t('Seti {n} · Wanafunzi {m}',{n:nS,m:nSt})):'')+
     (TCH?'':scard('danger','Hatua ya hatari'))+
+    '<button type="button" class="scd" style="--a:#14306b;--al:#e0e7ff" data-act="tpopen"><span class="sci">'+ic('file-pdf')+'</span><span class="sct"><b>Templates</b><small>Omba na uone hali ya ombi</small></span><span class="scc">'+ic('chevron-right')+'</span></button>'+
     scard('guide','Mwongozo wa hatua kwa hatua')+
     scard('help','Wasiliana na '+HELP_NAME)+
     '</div>';
@@ -7328,7 +7364,7 @@ function wSync(){
   var t=$('#wTeacher'),e=$('#wExam'),y=$('#wYear'),mo=$('#wMonth'),dd=$('#wDay');
   if(t)W.teacher=t.value;if(e)W.exam=e.value;if(y)W.year=y.value;if(mo)W.month=mo.value;if(dd)W.day=dd.value;
 }
-function createSet(skipWarn){
+function createSet(skipWarn,skipPerm){
   try{wSync();}catch(e){}
   var exam=cleanName($('#wExam').value),year=$('#wYear').value.trim();
   var err=$('#wErr');
@@ -7339,6 +7375,10 @@ function createSet(skipWarn){
   if(!W.teacherSig&&!skipWarn){
     var nm=cleanName(($('#wTeacher')||{}).value||'');
     confirmBox('Angalizo: hujapakia saini ya mwalimu'+(nm?'':' wala jina lake')+'. Ripoti zitatoka bila saini. Unataka kuendelea?','ENDELEA BILA SAINI',function(){closeModal();createSet(true);});
+    return;
+  }
+  if(!skipPerm&&window.rhTplGate){
+    var w0=W;window.rhTplGate(W.cls,exam,function(){if(W===w0&&screen==='wizard'&&$('#wExam'))createSet(true,true);});
     return;
   }
   var subs=allSubjects(W.cls).filter(function(s){return W.subjects.indexOf(s)>=0;});
@@ -7675,9 +7715,10 @@ function buildXLSX(set,rows,S){
   R.push(mr());
   a=mr();setc(a,SO,SO+2,'WALIOFANYA MTIHANI:',16);setc(a,SO+3,SO+4,did.length,11,FX?'COUNTIF('+KR+',">0")':0);R.push(a);
   a=mr();setc(a,SO,SO+2,'WASTANI:',16);setc(a,SO+3,SO+4,sAvg,12,FX?'IFERROR(ROUND(SUMIF('+KR+',">0",'+WR+')/COUNTIF('+KR+',">0"),2),0)':0);R.push(a);
-  a=mr();setc(a,SO,SO+2,'ASILIMIA ZA UFAULU:',16);setc(a,SO+3,SO+4,sPass,17,FX?'IFERROR(ROUND(COUNTIFS('+KR+',">0",'+PR+',1)/COUNTIF('+KR+',">0")*100,2),0)':0);R.push(a);
+  if(noPass(set)){a=mr();setc(a,SO,SO+2,'DARAJA LA WASTANI:',16);setc(a,SO+3,SO+4,did.length?overallGrade(set,sAvg):'-',11,FX?ovF(colN(SO+3)+R.length):0);R.push(a);}
+  else{a=mr();setc(a,SO,SO+2,'ASILIMIA ZA UFAULU:',16);setc(a,SO+3,SO+4,sPass,17,FX?'IFERROR(ROUND(COUNTIFS('+KR+',">0",'+PR+',1)/COUNTIF('+KR+',">0")*100,2),0)':0);R.push(a);}
   R.push(mr());R.push(mr());
-  a=mr();setc(a,O,O+6,'MADARAJA YA UFAULU KWA JUMLA',2);setc(a,O+8,O+11,'ASILIMIA ZA UFAULU KWA JUMLA',2);setc(a,O+13,O+18,'WALIOSAJILIWA NA WALIOFANYA',2);R.push(a);
+  a=mr();setc(a,O,O+6,noPass(set)?'MADARAJA KWA JUMLA':'MADARAJA YA UFAULU KWA JUMLA',2);setc(a,O+8,O+11,noPass(set)?'ASILIMIA ZA MADARAJA':'ASILIMIA ZA UFAULU KWA JUMLA',2);setc(a,O+13,O+18,'WALIOSAJILIWA NA WALIOFANYA',2);R.push(a);
   a=mr();setc(a,O,O+1,'JINSI',2);GR.forEach(function(g,k){a[O+2+k]=[g,2];});setc(a,O+8,O+9,'JINSI',2);a[O+10]=['A-C',2];a[O+11]=['D-E',2];setc(a,O+13,O+14,'JINSI',2);setc(a,O+15,O+16,'WALIOSAJILIWA',2);setc(a,O+17,O+18,'WALIOFANYA',2);R.push(a);
   [['WASICHANA',girls],['WAVULANA',boys],['JUMLA',did]].forEach(function(g,k){
     var L=g[1],tot=k===2,ac=L.filter(function(r){return r.grade==='A'||r.grade==='B'||r.grade==='C';}).length;
@@ -8827,10 +8868,10 @@ function printTable(setIn,ret){
   var logo='<div class="xl-lw">'+(/^data:image\//i.test(S.logo||'')?'<img class="xl-logo" src="'+esc(S.logo)+'" alt="">':'')+'</div>';
   var h='<div class="report-page xl-print'+(set.__mk?' xl-mk':'')+'"><div class="xl-top">'+logo+'<div class="xl-tt"><h2>'+esc(S.schoolName||'JINA LA SHULE')+'</h2>'+
     '<p class="xl-sub">'+esc(setTitle(set))+(set.month?' · '+esc(dateTxt(set)):'')+'</p><p class="xl-dt">Imetolewa: '+stampNow()+'</p></div><div class="xl-lw"></div></div>'+
-    '<div class="xl-stats"><span>WALIOFANYA MTIHANI:<b>'+did.length+'</b></span><span>WASTANI:<b>'+fmtA(sAvg)+'</b></span><span>ASILIMIA ZA UFAULU:<b class="xy">'+sPass+'%</b></span></div>'+
-    '<div class="xl-two"><table class="xl-t"><thead><tr><th colspan="7">MADARAJA YA UFAULU KWA JUMLA</th></tr><tr><th>JINSI</th>'+GR.map(function(g){return '<th>'+g+'</th>';}).join('')+'</tr></thead><tbody>'+
+    '<div class="xl-stats"><span>WALIOFANYA MTIHANI:<b>'+did.length+'</b></span><span>WASTANI:<b>'+fmtA(sAvg)+'</b></span>'+(noPass(set)?'<span>DARAJA LA WASTANI:<b class="xy">'+(did.length?overallGrade(set,sAvg):'-'):'<span>ASILIMIA ZA UFAULU:<b class="xy">'+sPass+'%')+'</b></span></div>'+
+    '<div class="xl-two"><table class="xl-t"><thead><tr><th colspan="7">'+(noPass(set)?'MADARAJA KWA JUMLA':'MADARAJA YA UFAULU KWA JUMLA')+'</th></tr><tr><th>JINSI</th>'+GR.map(function(g){return '<th>'+g+'</th>';}).join('')+'</tr></thead><tbody>'+
     [['WASICHANA',girls],['WAVULANA',boys],['JUMLA',did]].map(function(g){var L=g[1];return '<tr'+(g[0]==='JUMLA'?' class="xtot"':'')+'><td class="l">'+g[0]+'</td>'+GR.map(function(gr){return '<td>'+L.filter(function(r){return r.grade===gr;}).length+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>'+
-    '<table class="xl-t"><thead><tr><th colspan="3">ASILIMIA ZA UFAULU KWA JUMLA</th></tr><tr><th>JINSI</th><th>A-C</th><th>D-E</th></tr></thead><tbody>'+
+    '<table class="xl-t"><thead><tr><th colspan="3">'+(noPass(set)?'ASILIMIA ZA MADARAJA':'ASILIMIA ZA UFAULU KWA JUMLA')+'</th></tr><tr><th>JINSI</th><th>A-C</th><th>D-E</th></tr></thead><tbody>'+
     [['WASICHANA',girls],['WAVULANA',boys],['JUMLA',did]].map(function(g){var L=g[1],ac=L.filter(function(r){return r.grade==='A'||r.grade==='B'||r.grade==='C';}).length;
       return '<tr'+(g[0]==='JUMLA'?' class="xtot"':'')+'><td class="l">'+g[0]+'</td><td>'+(L.length?r2(ac/L.length*100):0)+'%</td><td>'+(L.length?r2((L.length-ac)/L.length*100):0)+'%</td></tr>';}).join('')+'</tbody></table></div>'+
     '<table class="xl-m">'+(set.__mk?'<colgroup><col style="width:5%"><col style="width:37%"><col style="width:5%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:8%"><col style="width:9%"><col style="width:7%"><col style="width:7%"></colgroup>':'')+'<thead><tr><th rowspan="2">No</th><th rowspan="2" class="xb">Jina la Mwanafunzi</th><th rowspan="2"><span class="vt">Jinsi</span></th>'+
@@ -9482,6 +9523,7 @@ document.addEventListener('click',function(e){
     case 'ownerprofile':openOwnerProfile();break;
     case 'ownerback':openSetPop('help');break;
     case 'theme':DB.settings.theme=d.v;save();applyTheme();render();break;
+    case 'tpopen':if(window.rhTemplates)window.rhTemplates();break;
     case 'gradessave':grSave();break;
     case 'gradesreset':grReset();break;
     case 'langtoggle':{var nl=(DB.settings.lang==='en')?'sw':'en';DB.settings.lang=nl;save();I18N.setLang(nl);render();break;}
@@ -9891,6 +9933,30 @@ function blockUI(note){
   };
 }
 function unblockUI(){var b=document.getElementById('rhBlock');if(b)b.remove()}
+/* ----- Barua ya matengenezo (muundo wa barua ya kusitishwa) ----- */
+RH.maintLetter=function(d,msg,retry){
+  popStyle();tplStyle();
+  var K=KINDS.kusitisha,nm=myName();
+  var txt=personalize(msg||'Habari {jina},\nResultHub iko kwenye matengenezo. Huduma zote zimesimamishwa kwa muda.',nm);
+  var old=d.querySelector('.rhl-bd');if(old){old.textContent=txt;return}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+  var c=el('div','rhl');['c1','c2','ac','col'].forEach(function(k){c.style.setProperty('--'+k,K[k])});
+  var tp=el('div','rhl-tp');tp.innerHTML=svgTop(K);
+  var br=el('div','rhl-br'),ic=document.querySelector('link[rel="apple-touch-icon"]')||document.querySelector('link[rel="icon"]');
+  if(ic&&ic.href){var lg=el('img','rhl-lg');lg.alt='';lg.src=ic.href;br.appendChild(lg)}
+  var bw=el('div');bw.appendChild(el('div','rhl-bn','RESULTHUB'));bw.appendChild(el('div','rhl-bs','MFUMO WA MATOKEO'));br.appendChild(bw);tp.appendChild(br);
+  var pg=el('div','rhl-pg');
+  if(ic&&ic.href){var wm=el('img','rhl-wm');wm.alt='';wm.src=ic.href;pg.appendChild(wm)}
+  var mt=el('div','rhl-mt'),to=el('div','rhl-to','Kwa:');to.appendChild(el('b','',nm||'Mteja wetu mpendwa'));
+  var dd=el('div','rhl-dt','Tarehe: '),dt='';try{dt=new Date().toLocaleDateString('sw-TZ',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  dd.appendChild(el('b','',dt));mt.appendChild(to);mt.appendChild(dd);pg.appendChild(mt);
+  var sj=el('div','rhl-sj');sj.appendChild(el('div','rhl-ti','MATENGENEZO YA MFUMO'));pg.appendChild(sj);
+  var sc=el('div','rhl-sc');sc.appendChild(el('div','rhl-bd',txt));
+  var sg=el('div','rhl-sg');sg.appendChild(el('i','','ResultHub Team'));sc.appendChild(sg);pg.appendChild(sc);
+  var ft=el('div','rhl-ft'),ok=el('button','rhl-ok','ANGALIA TENA');ok.type='button';ok.onclick=retry;ft.appendChild(ok);
+  var bt=el('div','rhl-bt');bt.innerHTML=svgBot(K);
+  c.appendChild(tp);c.appendChild(pg);c.appendChild(ft);c.appendChild(bt);d.appendChild(c);
+};
 /* ----- Pop-up za ujumbe ----- */
 var shown={},Q=[],open=false,USER='',popCss=false;
 function popStyle(){
@@ -10760,12 +10826,11 @@ window.addEventListener('appinstalled',function(){pill.classList.remove('on');P=
 if(!window.RH||!RH.enabled)return;
 var d=document.createElement('dialog'),m=null;
 try{m=JSON.parse(localStorage.getItem('rh_maint'))}catch(e){}
-d.id='mnt';d.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;padding:24px;box-sizing:border-box;background:#0b1f4d;color:#fff;text-align:center;overflow:auto';
-d.innerHTML='<div style="margin-top:28vh"><div style="font-size:56px">🛠️</div><h2>Matengenezo</h2><p id="mntMsg" style="font-size:18px;white-space:pre-wrap;outline:none" tabindex="-1" autofocus></p></div>';
+d.id='mnt';d.className='rhRoot';d.setAttribute('aria-label','Matengenezo ya mfumo');d.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;padding:12px;box-sizing:border-box;background:rgba(0,12,45,.94);overflow:auto';
 document.body.appendChild(d);
 function draw(){
-  if(m&&m.on){d.querySelector('#mntMsg').textContent=m.msg;if(!d.open)d.showModal()}
-  else if(d.open)d.close();
+  if(m&&m.on){RH.maintLetter(d,m.msg,check);d.style.display='flex';d.style.alignItems='center';d.style.justifyContent='center';if(!d.open)d.showModal()}
+  else{d.style.display='';if(d.open)d.close()}
 }
 d.addEventListener('cancel',function(e){e.preventDefault()});
 d.addEventListener('close',draw);
