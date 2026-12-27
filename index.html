@@ -4703,6 +4703,29 @@ function syAuth(){
     return (k&&us[k]&&us[k].pass)?{o:k,w:{kind:'admin',hash:us[k].pass}}:null;
   }catch(e){return null;}
 }
+/* ===== Templates: ombi na hali ===== */
+(function(){
+var b=document.createElement('button'),d=document.createElement('dialog'),ST={pending:'Linasubiri idhini',approved:'Imeidhinishwa',rejected:'Imekataliwa',revoked:'Imefungwa'};
+b.id='tpBtn';b.type='button';b.textContent='Templates';
+b.style.cssText='position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:0;border-radius:20px;background:#14306b;color:#fff;font-weight:700;display:none';
+d.style.cssText='width:min(92vw,460px);max-height:80vh;border:0;border-radius:16px;padding:16px;background:#fff;color:#111';
+function h(x){return String(x).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function load(tpl){
+  var a=syAuth();if(!a)return;
+  d.innerHTML='<p>Inapakia…</p><button data-close>Funga</button>';
+  RH.cloud('rh_templates_app',{p_owner:a.o,p_who:a.w,p_template:tpl||null}).then(function(r){
+    var L=r&&r.ok?r.list:null;
+    d.innerHTML='<h3>Templates</h3>'+(r&&r.wait?'<p>Akaunti yako inasubiri kuthibitishwa na msimamizi. Data yako iko salama, endelea kutumia mfumo.</p>':!L?'<p>Imeshindikana. Hakikisha una intaneti, kisha jaribu tena.</p>':L.length?L.map(function(t){
+      return '<div style="border-top:1px solid #ddd;padding:10px 0"><b>Darasa '+t.cls+' – '+h(t.exam)+'</b><br>'+(t.price?t.price+' TZS · umelipa '+t.paid:'Ofa ya bure')+'<br>'+
+      (t.status?ST[t.status]:'Huna ruhusa ya template hii')+(t.status==='approved'?' · wanafunzi '+t.used+'/'+t.lim+' · nafasi '+Math.max(t.lim-t.used,0):'')+
+      (!t.status||t.status==='rejected'?'<br><button data-t="'+t.id+'">Omba</button>':'')+'</div>'}).join(''):'<p>Hakuna templates bado.</p>')+'<button data-close>Funga</button>';
+  });
+}
+b.onclick=function(){load();d.showModal()};
+d.onclick=function(e){var x=e.target;if(x.hasAttribute('data-close'))d.close();else if(x.dataset.t)load(x.dataset.t)};
+document.body.appendChild(b);document.body.appendChild(d);
+setInterval(function(){b.style.display=syAuth()?'block':'none'},1500);
+})();
 function syMv(x){return x===undefined?'':(x===null?'-':String(x));}
 /* Taarifa za shule huambatanishwa na meta ya seti ili ziweze kufika kwenye kifaa cha mwalimu. */
 var SCH_TXT=['schoolName','address','phone','head'],SCH_IMG=['logo','stamp','headSig','gradesCfg'],SCH_CH=7000;
@@ -10729,6 +10752,30 @@ document.getElementById('pwaGo').onclick=function(){
 document.getElementById('pwaNo').onclick=function(){pill.classList.remove('on');try{sessionStorage.setItem('rh_pwa_no','1');}catch(x){}};
 pill.addEventListener('click',function(e){if(e.target===pill)document.getElementById('pwaNo').click();});
 window.addEventListener('appinstalled',function(){pill.classList.remove('on');P=null;});
+})();
+</script>
+<script>
+/* ===== Matengenezo: hufunika skrini nzima hadi msimamizi awashe huduma ===== */
+(function(){
+if(!window.RH||!RH.enabled)return;
+var d=document.createElement('dialog'),m=null;
+try{m=JSON.parse(localStorage.getItem('rh_maint'))}catch(e){}
+d.id='mnt';d.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;padding:24px;box-sizing:border-box;background:#0b1f4d;color:#fff;text-align:center;overflow:auto';
+d.innerHTML='<div style="margin-top:28vh"><div style="font-size:56px">🛠️</div><h2>Matengenezo</h2><p id="mntMsg" style="font-size:18px;white-space:pre-wrap;outline:none" tabindex="-1" autofocus></p></div>';
+document.body.appendChild(d);
+function draw(){
+  if(m&&m.on){d.querySelector('#mntMsg').textContent=m.msg;if(!d.open)d.showModal()}
+  else if(d.open)d.close();
+}
+d.addEventListener('cancel',function(e){e.preventDefault()});
+d.addEventListener('close',draw);
+['keydown','keyup','keypress'].forEach(function(n){window.addEventListener(n,function(e){if(m&&m.on){e.preventDefault();e.stopImmediatePropagation()}},true)});
+function check(){RH.cloud('rh_maintenance_get',{}).then(function(r){
+  if(r&&typeof r.on==='boolean'){m=r;try{localStorage.setItem('rh_maint',JSON.stringify(r))}catch(e){}}
+  draw();
+})}
+draw();check();setInterval(check,20000);
+window.addEventListener('online',check);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
 })();
 </script>
 </body>
