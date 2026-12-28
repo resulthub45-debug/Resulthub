@@ -4746,10 +4746,10 @@ function load(tpl){
 /* Onyo la ruhusa kwenye hatua ya mwisho ya kutengeneza jedwali. Halizuii: mtumiaji anaweza kuendelea. */
 var ASK=null,BUSY=false,NEWEX='',TPL='';
 var MSG='<textarea rows="2" maxlength="300" placeholder="Ujumbe kwa msimamizi (si lazima)" aria-label="Ujumbe" style="box-sizing:border-box;width:100%;margin-top:8px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff;color:#111"></textarea>';
-var NUM='<input type="number" inputmode="numeric" min="1" max="5000" placeholder="Idadi ya wanafunzi" aria-label="Idadi ya wanafunzi" style="box-sizing:border-box;width:100%;min-height:44px;margin-top:8px;padding:0 12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:15px;background:#fff;color:#111">';
+var NUM='<input type="number" inputmode="numeric" min="1" max="5000" placeholder="Idadi ya wanafunzi" aria-label="Idadi ya wanafunzi" style="box-sizing:border-box;width:100%;min-height:54px;margin-top:8px;padding:0 16px;border:1.5px solid #cbd5e1;border-radius:14px;font-size:15px;background:#fff;color:#111">';
 /* Tuma ombi pamoja na idadi ya wanafunzi */
 function ask(id,btn,done){
-  var a=syAuth(),box=btn.previousElementSibling,n=parseInt(box&&box.value,10);if(!a)return;
+  var a=syAuth(),box=(btn.parentNode.hasAttribute('data-row')?btn.parentNode:btn).previousElementSibling,n=parseInt(box&&box.value,10);if(!a)return;
   if(!(n>0&&n<=5000)){box.style.borderColor='#dc2626';box.value='';box.placeholder='Andika idadi ya wanafunzi';box.focus();return}
   var m=box.previousElementSibling,text=m&&m.tagName==='TEXTAREA'?m.value.trim():'';
   btn.disabled=true;
@@ -4761,9 +4761,24 @@ function ask(id,btn,done){
 }
 function sent(ok,counted){return ok?(counted?'Ombi lako limetumwa. Subiri idhini ya msimamizi.':'Ombi limetumwa, lakini idadi ya wanafunzi haikufika. Mjulishe msimamizi.'):'Ombi halikutumwa. Hakikisha una intaneti, kisha jaribu tena.'}
 function nz(x){return String(x||'').replace(/\s+/g,' ').trim().toLowerCase()}
+var rwCss=document.createElement('style');
+rwCss.textContent='#tpDlg .rw{margin:-20px}#tpDlg .rw-h{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 20px 18px;text-align:center;color:#fff;background:linear-gradient(150deg,#14306b,#1d5fd1)}#tpDlg .rw-h i{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.16)}#tpDlg .rw-h h3{margin:0;color:#fff;font-size:21px}#tpDlg .rw-h span{padding:5px 14px;border-radius:99px;background:#fff;color:#14306b;font-weight:700;font-size:13px}#tpDlg .rw-b{padding:16px 20px 12px;text-align:center}#tpDlg .rw-b p{margin:0;color:#52617a}#tpDlg .rw-b input{margin-top:14px!important;text-align:center}#tpDlg .rw-b button[data-close]{margin-top:8px;background:none;color:#52617a}';
+document.head.appendChild(rwCss);
+/* Ombi na WhatsApp vikae mstari mmoja, kama kwenye kadi ya Hatua 4 */
+function rowBtns(){
+  var b=d.querySelector('[data-ask],[data-new]'),w=d.querySelector('a[href^="https://wa.me/"]');
+  if(!b||!w)return;
+  var r=document.createElement('div');r.setAttribute('data-row','');r.style.cssText='display:flex;gap:8px;margin-top:8px';
+  b.before(r);r.append(b,w);
+  b.textContent='Tuma ombi';w.textContent='Omba WhatsApp';
+  [b,w].forEach(function(x){x.style.cssText+=';flex:1;display:flex;align-items:center;justify-content:center;text-align:center;width:auto;min-height:54px;margin:0;padding:0 8px;border-radius:14px;font-family:inherit;font-size:16px;font-weight:700'});
+  b.style.background='#1d5fd1';
+}
 function warn(msg,canAsk){
-  d.innerHTML='<h3>Ruhusa ya template</h3><p>'+msg+'</p>'+(canAsk?NUM+'<button data-ask style="display:block;width:100%">Tuma ombi</button>':'')+
-    '<button data-chat style="display:block;width:100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;flex:none"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg> Chati na msimamizi</button>'+WA(TPL)+'<button data-close>Funga</button>';
+  var ex=String(TPL||'').replace(/^ya /,'');
+  d.innerHTML='<div class="rw"><div class="rw-h"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><h3>Template ya matokeo</h3>'+(ex?'<span>'+h(ex)+'</span>':'')+'</div><div class="rw-b"><p>'+msg+'</p>'+(canAsk?NUM+'<button data-ask>Tuma ombi</button>':'')+
+    WA(TPL)+'<button data-close>Funga</button></div></div>';
+  rowBtns();
   if(!d.open)d.showModal();
 }
 function price(t){return '<br><br>'}
@@ -4809,9 +4824,9 @@ window.rhTplGate=function(cls,exam,go){
     if(r.wait)return warn('Akaunti yako inasubiri kuthibitishwa na msimamizi.',false);
     if(!t){
       NEWEX='Darasa '+Number(cls)+' – '+exam;
-      return warn('Mtihani wa <b>'+h(NEWEX)+'</b> haujasajiliwa. Tuma ombi la jina la mtihani kwa msimamizi, kisha subiri aukubali.<br><br>'+NUM+'<button data-new style="display:block;width:100%">Tuma ombi la mtihani</button>',false);
+      return warn('Template hii bado haijasajiliwa. Tuma ombi, kisha subiri msimamizi akubali.'+NUM+'<button data-new style="display:block;width:100%">Tuma ombi la mtihani</button>',false);
     }
-    var head='Huwezi kuendelea bila ruhusa ya template ya <b>Darasa '+Number(cls)+' – '+h(exam)+'</b>.'+price(t);
+    var head='Unahitaji ruhusa ili kuendelea. ';
     if(t.status==='pending')return warn(head+'Ombi lako linasubiri idhini ya msimamizi.',false);
     if(t.status==='revoked')return warn(head+'Ruhusa imefungwa. Wasiliana na msimamizi.',false);
     ASK=t.id;warn(head+'Tuma ombi, kisha subiri idhini.',true);
@@ -4907,11 +4922,11 @@ d.onclick=function(e){var x=e.target;
     return;
   }
   if(x.hasAttribute('data-new')){
-    var box=x.previousElementSibling,n=parseInt(box.value,10);
+    var box=(x.parentNode.hasAttribute('data-row')?x.parentNode:x).previousElementSibling,n=parseInt(box.value,10);
     if(!(n>0&&n<=5000)){box.style.borderColor='#dc2626';box.value='';box.placeholder='Andika idadi ya wanafunzi';box.focus();return}
     x.disabled=true;
     window.rhAsk('Ombi la mtihani mpya: '+NEWEX+', wanafunzi '+n+'. Naomba uusajili na uniruhusu.').then(function(ok){
-      if(ok)return warn('Ombi la <b>'+h(NEWEX)+'</b> limetumwa. Subiri idhini ya msimamizi.',false);
+      if(ok)return warn('Ombi lako limetumwa. Subiri idhini ya msimamizi.',false);
       x.disabled=false;x.textContent='Haikutumwa. Washa intaneti, ujaribu tena';
     });
     return;
@@ -6027,7 +6042,6 @@ function wizInner(){
       rvGrp('wSig',      '<label class="lb">Saini ya Mwalimu <small>(utahakiki na kurekebisha kabla ya kuhifadhi)</small></label>'+
       '<div class="row2" style="align-items:center"><div class="logo-prev">'+(W.teacherSig?'<img src="'+W.teacherSig+'" alt="">':ic('signature'))+'</div><div style="flex:1;display:grid;gap:8px"><button type="button" class="btn ghost sm" data-act="wsigpick">'+ic('upload')+' Pakia Saini</button>'+(W.teacherSig?'<button type="button" class="btn dng sm" data-act="wsigrm">'+ic('trash')+' Ondoa</button>':'')+'</div></div>'+
       (W.teacherSig?'<p class="hint">'+ic('check')+' Saini ya mwalimu imewekwa.</p>':'<p class="sigwarn">'+ic('circle-exclamation')+' Angalizo: ukikosa kupakia saini, ripoti za wanafunzi zitatoka bila saini ya mwalimu wa darasa.</p>'),!!String(W.teacher||'').trim())+
-      '<div style="grid-column:1/-1;margin:10px 0"><input id="wTpN" class="in" type="number" inputmode="numeric" min="1" max="5000" placeholder="Idadi ya wanafunzi (kwa ombi la template)" aria-label="Idadi ya wanafunzi"><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn pri" style="flex:1" data-act="wtpsend">Tuma ombi</button><button type="button" class="btn" style="flex:1;background:#15803d;color:#fff" data-act="wtpwa">Omba WhatsApp</button></div></div>'+
       '<div class="err" id="wErr"></div>'+
       '<button class="btn ok big" data-act="wcreate">'+ic('table')+' Tengeneza Jedwali</button>';
   }
@@ -6058,11 +6072,42 @@ function sugHTML(){
     return '<div class="sugi" data-act="sugpick" data-id="'+r.s.id+'"><b>'+esc(n.slice(0,i))+'<mark>'+esc(n.slice(i,i+q.length))+'</mark>'+esc(n.slice(i+q.length))+'</b><small>'+(r.s.gender==='M'?'M':'K')+'</small></div>';
   }).join('')+(rows.length>8?'<div class="sugn">Endelea kuandika kupunguza... (+'+(rows.length-8)+')</div>':'');
 }
+/* Mpangilio wa orodha: 'pos' nafasi, 'az' alfabeti, 'sex' wavulana kisha wasichana, '' kama ilivyoingizwa */
+var SMODE=(function(){try{var v=localStorage.getItem('rh_sort');return v===null?'':v;}catch(e){return '';}})();
+var SDL=(function(){try{return localStorage.getItem('rh_sort_dl')!=='0';}catch(e){return true;}})();
+function dlMode(){return SDL?SMODE:'pos';}
+var SNAMES={pos:'Nafasi',az:'A – Z',sex:'Wavulana, Wasichana','':''};
+function nameCmp(a,b){return String(a.s.name||'').localeCompare(String(b.s.name||''));}
+function sortRows(rows,mode){
+  if(mode===undefined)mode=SMODE;
+  if(mode==='pos'||mode==='')rows.sort(function(a,b){return (a.pos-b.pos)||nameCmp(a,b);});
+  else if(mode==='az')rows.sort(nameCmp);
+  else if(mode==='sex')rows.sort(function(a,b){return ((a.s.gender==='M'?0:1)-(b.s.gender==='M'?0:1))||nameCmp(a,b);});
+  return rows;
+}
+function sortChip(){return '<button class="chip on" data-act="sort">'+ic('arrow-down-1-9')+(SMODE?' Panga: '+SNAMES[SMODE]:' Panga')+' ▾</button>';}
+function sortPick(){
+  var d=document.createElement('dialog');d.className='srt';
+  d.innerHTML='<h3>Panga orodha</h3>'+[['pos','Kwa nafasi','Wa kwanza hadi wa mwisho'],['az','Kwa alfabeti','Majina A hadi Z'],['sex','Kwa jinsi','Wavulana A–Z, kisha wasichana A–Z']].map(function(o){
+    return '<label><input type="checkbox" value="'+o[0]+'"'+(SMODE===o[0]?' checked':'')+'><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span></label>';}).join('')+
+    '<label class="dl"><input type="checkbox" data-dl'+(SDL?' checked':'')+'><span><b>Tumia pia kwenye kupakua</b><small>Templates, mkeka na Excel vitatoka kwa mpangilio huu</small></span></label><button type="button">Sawa</button>';
+  document.body.appendChild(d);
+  d.onchange=function(e){
+    if(e.target.hasAttribute('data-dl')){SDL=e.target.checked;try{localStorage.setItem('rh_sort_dl',SDL?'1':'0');}catch(x){}return;}
+    SMODE=e.target.checked?e.target.value:'';
+    [].forEach.call(d.querySelectorAll('input:not([data-dl])'),function(i){i.checked=i.value===SMODE;});
+    try{localStorage.setItem('rh_sort',SMODE);}catch(x){}
+    render();
+  };
+  d.querySelector('button').onclick=function(){d.close();};
+  d.onclose=function(){d.remove();};
+  d.showModal();
+}
 function tableHTML(){
   var set=cur();if(!set)return '';
   var rows=calc(set);
   if(!rows.length)return '<div class="empty">'+ic('user-plus')+'Hakuna wanafunzi bado.<br><br><button type="button" class="btn pri" data-act="addst">'+ic('user-plus')+' ONGEZA MWANAFUNZI</button></div>';
-  if(SORT)rows.sort(function(a,b){return (a.pos-b.pos)||a.s.name.localeCompare(b.s.name);});
+  sortRows(rows);
   var q=Q.trim().toLowerCase();
   if(q)rows=rows.filter(function(r){return r.s.name.toLowerCase().indexOf(q)>=0;});
   if(!rows.length)return '<div class="empty">'+ic('magnifying-glass')+'Hakuna mwanafunzi aliyepatikana.</div>';
@@ -6225,7 +6270,7 @@ function printRisk(){
 }
 function toolBar(withSort,noQuick,noBySub){
   return '<div class="toolrow">'+
-    (withSort?'<button class="chip'+(SORT?' on':'')+'" data-act="sort">'+ic('arrow-down-1-9')+' Panga kwa nafasi</button>':'')+
+    (withSort?sortChip():'')+
     (noBySub?'':'<button class="chip" data-act="go" data-to="bysub">'+ic('book-open')+' Ingiza/Hariri kwa somo</button>')+
     (noQuick?'':'<button class="chip" data-act="sisimport">'+ic('file-import')+' Import from SIS</button>'+
     '<button class="chip" data-act="pastenames">'+ic('paste')+' Bandika majina</button>'+
@@ -6803,7 +6848,9 @@ function mkByMark(set){
 }
 function sortedRows(set){
   var r=calc(set);
-  return set.__mk?r.sort(mkByMark(set)):r.sort(function(a,b){return a.pos-b.pos;});
+  var m=dlMode();
+  if(set.__mk)return (m==='az'||m==='sex')?sortRows(r,m):r.sort(mkByMark(set));
+  return sortRows(r,m);
 }
 var CMOPEN=false;
 function vReport(){
@@ -7356,12 +7403,13 @@ function vBySub(){
   var sj=set.subjects[BS];
   var chips='<div class="toolrow">'+set.subjects.map(function(x,i){return '<button class="chip'+(i===BS?' on':'')+'" data-act="bssub" data-i="'+i+'">'+esc(shortSub(x))+'</button>';}).join('')+'</div>';
   var done=set.students.filter(function(x){return x.marks[sj]!==undefined;}).length;
-  var rows=set.students.map(function(st,i){
+  var ordered=SMODE?sortRows(calc(set)).map(function(r){return r.s;}):set.students;
+  var rows=ordered.map(function(st,i){
     var v=st.marks[sj],abs=(v===null),emp=(v===undefined),g=(emp||abs)?'':gradeOf(Number(v)||0,set.max);
     return '<div class="bsr'+(emp?' todo':'')+'"><span class="bsn"><b>'+(i+1)+'.</b> '+esc(st.name)+'</span><input class="in bsm" data-id="'+st.id+'" type="text" inputmode="decimal" autocomplete="off" value="'+esc(abs?'-':(emp?'':v))+'" placeholder="0–'+set.max+'"><span class="bsg'+(g?' gb g-'+g:'')+'">'+(abs?'–':g)+'</span></div>';
   }).join('');
   return '<div class="setbar"><div><b>'+esc(sj)+'</b><small>'+clsT(set)+' · Zimejazwa <span id="bsCnt">'+done+'/'+set.students.length+'</span></small></div></div>'+chips+
-    '<p class="hint">Andika alama ya somo hili kwa kila mwanafunzi. Andika - kama hakufanya. Huhifadhiwa papo hapo.</p><div class="card" id="bsList" style="padding:4px 12px">'+rows+'</div>';
+    '<p class="hint">Andika alama ya somo hili kwa kila mwanafunzi. Andika - kama hakufanya. Huhifadhiwa papo hapo.</p><div class="toolrow">'+sortChip()+'</div><div class="card" id="bsList" style="padding:4px 12px">'+rows+'</div>';
 }
 var VIEWS={home:vHome,sets:vSets,wizard:vWizard,results:vResults,quick:vQuick,bysub:vBySub,summary:vSummary,reports:vReports,report:vReport,print:vPrint,backup:vBackup,settings:vSettings};
 
@@ -7989,8 +8037,7 @@ function exportXLSX(){
   var set=cur();
   if(!set||!set.students.length){toast('Hakuna matokeo ya kuhamisha.',true);return;}
   (function(pw){
-    var rows=calc(set);
-    if(SORT)rows.sort(function(a,b){return (a.pos-b.pos)||a.s.name.localeCompare(b.s.name);});
+    var rows=sortRows(calc(set),dlMode());
     XPW=pw;
     try{download('matokeo-'+safe('Darasa'+set.cls+'-'+set.exam+'-'+set.year)+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buildXLSX(set,rows,DB.settings));}
     finally{XPW='';}
@@ -8393,7 +8440,9 @@ function leaveNo(set,r){var n=Number(r.s.lvNo)||0,t=String(n);while(t.length<3)t
 
 var LV={i:0};
 function leaveRows(set){
-  return calc(set).sort(function(a,b){return String(a.s.name||'').localeCompare(String(b.s.name||''));});
+  var m=dlMode(),r=calc(set);
+  if(m==='az'||m==='sex'||(SDL&&SMODE==='pos'))return sortRows(r,m);
+  return r.sort(nameCmp); /* kawaida: vyeti vya kuondoka kwa alfabeti */
 }
 function leaveHTML(set,r){
   var S=DB.settings,nm=certTitle(r.s.name),L=nm.length,
@@ -8458,7 +8507,7 @@ function mkInfo(set,sj){
 function mkGc(g){return g&&g!=='-'?' xg xg'+g:'';}
 function mkTable(set,sj,info){
   return '<table class="mk-t"><thead><tr><th>NAFASI</th><th>JINA LA MWANAFUNZI</th><th>JINSI</th><th>ALAMA</th><th>DARAJA</th></tr></thead><tbody>'+
-    (info.rows.length?info.rows.map(function(r){
+    (info.rows.length?((dlMode()==='az'||dlMode()==='sex')?sortRows(info.rows.slice(),dlMode()):info.rows).map(function(r){
       return '<tr><td>'+r.sp[sj]+'</td><td class="l">'+esc(r.s.name)+'</td><td>'+(r.s.gender==='M'?'M':'K')+'</td><td><b>'+esc(Number(r.s.marks[sj]))+'</b></td><td class="'+mkGc(r.sg[sj]).trim()+'">'+r.sg[sj]+'</td></tr>';}).join('')
       :'<tr><td colspan="5">Hakuna alama zilizoingizwa kwa somo hili.</td></tr>')+'</tbody></table>';
 }
@@ -8517,7 +8566,7 @@ function mkPrint(all){
 function mkXlsxOne(set,sj){
   var c=mkOne(set,sj);
   var blob=mkWith(function(){
-    var rows=calc(c).sort(mkByMark(c));
+    var rows=sortedRows(c);
     XPW='';
     return buildXLSX(c,rows,DB.settings);
   });
@@ -9409,7 +9458,7 @@ document.addEventListener('click',function(e){
         showUndo('Matokeo yamefutwa',function(){DB.sets.splice(Math.min(di,DB.sets.length),0,ds);if(wasCur)DB.currentId=ds.id;save();render();toast('Yamerudishwa.');});
       },true);break;
     /* wizard */
-    case 'wcls':W.cls=Number(d.v);if(W.cls>2&&W.max===25)W.max=null;var plast=DB.sets.filter(function(x){return x.cls===W.cls;}).sort(function(a,b){return (b.created||0)-(a.created||0);})[0];W.teacher=plast?(plast.teacher||''):'';W.teacherSig=plast?(plast.teacherSig||''):'';W.subjects=(CFG.subjectsByClass[W.cls]||[]).filter(function(x){return !subHidden(x);});W.step=2;render();window.scrollTo(0,0);break;
+    case 'wcls':W.cls=Number(d.v);if(W.cls>2&&W.max===25)W.max=null;var plast=DB.sets.filter(function(x){return x.cls===W.cls;}).sort(function(a,b){return (b.created||0)-(a.created||0);})[0];W.teacher=plast?(plast.teacher||''):'';W.teacherSig=plast?(plast.teacherSig||''):'';W.subjects=allSubjects(W.cls);W.step=2;render();window.scrollTo(0,0);break;
     case 'togSub':
       var i=W.subjects.indexOf(d.v);if(i>=0)W.subjects.splice(i,1);else W.subjects.push(d.v);
       el.classList.toggle('on');$('#subCnt').textContent=W.subjects.length;$('#wErr').textContent='';break;
@@ -9485,7 +9534,7 @@ document.addEventListener('click',function(e){
     case 'mkskip':var mcb=MKCB;MKCB=null;if(set)MKSKIP[set.id]=d.sig;closeModal();if(mcb)mcb();break;
     case 'sugpick':Q='';render();openStudent(d.id);break;
     case 'editmk':if(d.i!==undefined&&d.i!==''&&set)entShow(set,d.i);openStudent(d.id);if(d.i!==undefined&&d.i!==''){setTimeout(function(){var f=$('#modalRoot .mk[data-i="'+d.i+'"]');if(f){f.focus();try{f.select();}catch(x){}}},140);}break;
-    case 'sort':SORT=!SORT;render();toast(SORT?'Imepangwa kwa nafasi.':'Mpangilio wa kuingizwa.');break;
+    case 'sort':sortPick();break;
     case 'csv':exportXLSX();break;
     case 'sisimport':$('#sisFile').click();break;
     case 'sissync':applySISSync();break;
@@ -11143,6 +11192,144 @@ window.addEventListener('online',check);document.addEventListener('visibilitycha
 #tpDlg .pf button[data-yes]{background:linear-gradient(135deg,#1d4ed8,#14306b);box-shadow:0 10px 20px -10px rgba(29,78,216,.8)}
 #tpDlg .pf button[data-close]{background:transparent;color:#52607a}
 #tpDlg .pf button:active{transform:scale(.98)}
+</style>
+<style id="wz4-kisasa">
+.sheet.wtop:has(.wz4) .mh h3{background:none!important;border:0!important;box-shadow:none!important}
+html[data-theme=dark] .sheet.wtop:has(.wz4) .mh h3{color:#e2e8f0!important}
+/* Hatua 4: safu nyembamba, muundo tulivu */
+.sheet.wtop:has(.wz4){width:100%;max-width:440px!important;margin-left:auto;margin-right:auto}
+.sheet.wtop .wz4{column-gap:10px;padding:4px 20px 16px}
+.sheet.wtop .wz4>.h2{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:8px 0 2px!important;text-align:left!important;font-size:1.15rem;color:#0f172a!important}
+.sheet.wtop .wz4>.card{justify-content:flex-start!important;gap:8px;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.sheet.wtop .wz4>.card b{padding:2px 10px;border-radius:99px;background:#eaf1ff;color:#1d4ed8!important;font-size:.76rem}
+.sheet.wtop .wz4>.card small{color:#64748b!important;font-style:normal!important;font-size:.76rem}
+.sheet.wtop .wz4>.hint{display:none}
+.sheet.wtop .wz4 .lb,.sheet.wtop .wz4 .lb:has(+#wExam){display:block!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:12px 0 5px!important;text-align:left!important;font-size:.8rem!important;font-weight:600!important;color:#334155!important}
+.sheet.wtop .wz4 .lb small,.sheet.wtop .wz4 .fhint2{display:none!important}
+.sheet.wtop .wz4 .in,.sheet.wtop .wz4 #wExam+.examsel{min-height:44px!important;border:1px solid #d5dce6!important;border-radius:10px!important;background:#fff!important;color:#0f172a!important;padding:0 12px!important;box-shadow:0 1px 2px rgba(15,23,42,.05)!important;text-align:left!important}
+.sheet.wtop .wz4 .examsel{display:flex;align-items:center;justify-content:space-between!important}
+.sheet.wtop .wz4 .examsel .exwrap,.sheet.wtop .wz4 #wExam+.examsel .exwrap{flex:1;align-items:flex-start!important;text-align:left!important}
+.sheet.wtop .wz4 #wExam+.examsel>:not(.exwrap){position:static!important;transform:none!important}
+.sheet.wtop .wz4 .in:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
+.sheet.wtop .wz4 .logo-prev{width:44px;height:44px;border-radius:10px;font-size:1.1rem}
+.sheet.wtop .wz4 .row2 .btn{min-height:44px!important;border-radius:10px!important;background:#fff;border:1px solid #d5dce6;color:#1d4ed8;box-shadow:none}
+.sheet.wtop .wz4 .sigwarn{background:none!important;border:0!important;padding:0!important;margin:6px 0 0!important;color:#92400e;font-size:.74rem}
+.sheet.wtop .wz4 .btn.big{min-height:48px;margin-top:16px;border-radius:10px;box-shadow:none}
+html[data-theme=dark] .sheet.wtop .wz4>.h2,html[data-theme=dark] .sheet.wtop .wz4 .lb{color:#e2e8f0!important}
+html[data-theme=dark] .sheet.wtop .wz4 .in,html[data-theme=dark] .sheet.wtop .wz4 #wExam+.examsel,html[data-theme=dark] .sheet.wtop .wz4 .row2 .btn{background:#0f172a!important;border-color:#334155!important;color:#e2e8f0!important}
+html[data-theme=dark] .sheet.wtop .wz4>.card b{background:#1e293b;color:#93c5fd!important}
+html[data-theme=dark] .sheet.wtop .wz4 .sigwarn{color:#fbbf24}
+/* Jina la mtihani na saini: katikati */
+.sheet.wtop .wz4 .lb:has(+#wExam),.sheet.wtop .wz4 .rvg[data-rv=wSig]>.lb{text-align:center!important}
+.sheet.wtop .wz4 #wExam+.examsel{justify-content:center!important;position:relative;padding:0 36px!important}
+.sheet.wtop .wz4 #wExam+.examsel .exwrap{align-items:center!important;text-align:center!important}
+.sheet.wtop .wz4 #wExam+.examsel>:not(.exwrap){position:absolute!important;right:12px;top:50%;transform:translateY(-50%)!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2{display:flex!important;justify-content:center!important;align-items:center}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2>div:last-child{flex:0 1 190px!important}
+.sheet.wtop .wz4 .sigwarn{text-align:center}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2>div:last-child{flex:1 1 auto!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .logo-prev{width:72px!important;height:72px!important;font-size:1.7rem!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn{min-height:72px!important;font-size:.95rem!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2>.logo-prev{flex:1.7 1 0!important;width:auto!important;height:68px!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2>.logo-prev img{width:100%;height:100%;object-fit:contain}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2>div:last-child{flex:1 1 0!important;min-width:0}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn{min-height:68px!important;font-size:.9rem!important}
+.sheet.wtop .wz4 #wExam+.examsel{background:#eef2ff!important;border:1.5px solid #6366f1!important}
+html[data-theme=dark] .sheet.wtop .wz4 #wExam+.examsel{background:#1e1b4b!important}
+.sheet.wtop .wz4 #wYear+.examsel{background:#eff6ff!important;border:1.5px solid #3b82f6!important}
+html[data-theme=dark] .sheet.wtop .wz4 #wYear+.examsel{background:#0c2450!important}
+.sheet.wtop .wz4 #wMonth+.examsel{background:#ecfdf5!important;border:1.5px solid #10b981!important}
+html[data-theme=dark] .sheet.wtop .wz4 #wMonth+.examsel{background:#063a2c!important}
+.sheet.wtop .wz4 #wTeacher{background:#f5f3ff!important;border:1.5px solid #8b5cf6!important}
+html[data-theme=dark] .sheet.wtop .wz4 #wTeacher{background:#2a1a52!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .logo-prev{background:#fff7ed!important;border:1.5px solid #f59e0b!important}
+html[data-theme=dark] .sheet.wtop .wz4 .rvg[data-rv=wSig] .logo-prev{background:#3a2407!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn{background:#1d5fd1!important;border:1.5px solid #1d5fd1!important}
+html[data-theme=dark] .sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn{background:#1d5fd1!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn,.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn *{color:#fff!important}
+.sheet.wtop .wz4>.card b{background:#f59e0b!important;color:#fff!important}
+/* Hatua 1-3: mtindo mmoja na hatua 4 */
+.sheet.wtop:has(.wizb){width:100%;max-width:440px!important;margin-left:auto;margin-right:auto}
+.sheet.wtop:has(.wizb) .mh h3{background:none!important;border:0!important;box-shadow:none!important}
+html[data-theme=dark] .sheet.wtop:has(.wizb) .mh h3{color:#e2e8f0!important}
+.sheet.wtop .wizb:not(.wz4){padding-left:20px;padding-right:20px}
+.sheet.wtop .wizb:not(.wz4)>.h2{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:left!important;font-size:1.15rem;color:#0f172a!important;margin:8px 0 2px!important}
+.sheet.wtop .wizb:not(.wz4)>.hint{text-align:left!important;color:#64748b!important;font-style:normal!important;font-size:.8rem;margin:0 0 12px!important}
+html[data-theme=dark] .sheet.wtop .wizb:not(.wz4)>.h2{color:#e2e8f0!important}
+.sheet.wtop .wizb:not(.wz4) .cls-grid{gap:10px}
+.sheet.wtop .wizb:not(.wz4) .cls-grid .clsb{min-height:64px;padding:10px;border-radius:12px;box-shadow:none}
+.sheet.wtop .wizb:not(.wz4) .cls-grid .clsb span{width:40px;height:40px;border-radius:10px;font-size:1.15rem;box-shadow:none}
+.sheet.wtop .wizb:not(.wz4) .sys .sysb{min-height:96px;border-radius:12px;background:var(--a)!important;border-color:var(--a)!important;color:#fff!important;opacity:.82}
+.sheet.wtop .wizb:not(.wz4) .sys .sysb b,.sheet.wtop .wizb:not(.wz4) .sys .sysb small{color:#fff!important}
+.sheet.wtop .wizb:not(.wz4) .sys .sysb.on{opacity:1;outline:3px solid var(--a);outline-offset:2px}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow{border-radius:12px;box-shadow:none}
+.sheet.wtop .wizb:not(.wz4) .sublist .subi{border-radius:12px;box-shadow:none;min-height:46px}
+.sheet.wtop .wizb:not(.wz4) .addsub .in,.sheet.wtop .wizb:not(.wz4) .addsub .btn{border-radius:10px;min-height:44px}
+.sheet.wtop .wizb:not(.wz4) .btn.big{border-radius:10px;box-shadow:none}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+1) .subi{border:1.5px solid #1d5fd1!important;background:color-mix(in srgb,#1d5fd1 9%,var(--card,#fff))!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+2) .subi{border:1.5px solid #16a34a!important;background:color-mix(in srgb,#16a34a 9%,var(--card,#fff))!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+3) .subi{border:1.5px solid #d97706!important;background:color-mix(in srgb,#d97706 9%,var(--card,#fff))!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+4) .subi{border:1.5px solid #9333ea!important;background:color-mix(in srgb,#9333ea 9%,var(--card,#fff))!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+5) .subi{border:1.5px solid #4f46e5!important;background:color-mix(in srgb,#4f46e5 9%,var(--card,#fff))!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+6) .subi{border:1.5px solid #0891b2!important;background:color-mix(in srgb,#0891b2 9%,var(--card,#fff))!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+7) .subi{border:1.5px solid #db2777!important;background:color-mix(in srgb,#db2777 9%,var(--card,#fff))!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+1) .subi.on{background:#1d5fd1!important;border-color:#1d5fd1!important;color:#fff!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+2) .subi.on{background:#15803d!important;border-color:#15803d!important;color:#fff!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+3) .subi.on{background:#b45309!important;border-color:#b45309!important;color:#fff!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+4) .subi.on{background:#9333ea!important;border-color:#9333ea!important;color:#fff!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+5) .subi.on{background:#4f46e5!important;border-color:#4f46e5!important;color:#fff!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+6) .subi.on{background:#0e7490!important;border-color:#0e7490!important;color:#fff!important}
+.sheet.wtop .wizb:not(.wz4) .sublist .subrow:nth-child(7n+7) .subi.on{background:#db2777!important;border-color:#db2777!important;color:#fff!important}
+/* bila 3D */
+.sheet.wtop .wizb button,.sheet.wtop .wizb .subrow,.sheet.wtop .wizb .subi,.sheet.wtop .wizb .subdel,.sheet.wtop .wizb .addsub,.sheet.wtop .wizb .cb{box-shadow:none!important;text-shadow:none!important}
+.sheet.wtop .wizb .sublist button::before,.sheet.wtop .wizb .sublist button::after{box-shadow:none!important}
+.sheet.wtop .wizb .sublist .subi,.sheet.wtop .wizb .sublist .subdel{border-width:1.5px!important;border-style:solid!important;transform:none!important;filter:none!important}
+.sheet.wtop .wizb .sublist .subdel{border-color:#f5b5b5!important;background:#fdecec!important}
+/* tiki na pipa: hazitegemei fonti ya icons */
+.sheet.wtop .wizb .sublist .cb i,.sheet.wtop .wizb .sublist .subdel i,.sheet.wtop .wizb .sublist .subdel svg{display:none!important}
+.sheet.wtop .wizb .sublist .cb{position:relative;width:20px!important;height:20px!important}
+.sheet.wtop .wizb .sublist .subi.on .cb{background:#fff!important}
+.sheet.wtop .wizb .sublist .subi.on .cb::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #15803d;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.sheet.wtop .wizb .sublist .subdel::after{content:"";width:20px;height:20px;background:#dc2626;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'/%3E%3C/svg%3E") center/contain no-repeat}
+/* saini ikiwepo: vitufe viwili juu-chini, bila kutoka nje */
+.sheet.wtop .wz4{overflow-x:hidden}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2>div:last-child{display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn.dng{min-height:40px!important;flex:none;width:100%;background:#fdecec!important;border-color:#f5b5b5!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn.dng,.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn.dng *{color:#b91c1c!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn:not(.dng):not(:only-child){min-height:40px!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2 .btn{width:100%;min-width:0}
+.sheet.wtop .wz4 .rvg[data-rv=wSig] .row2:has(.btn.dng)>.logo-prev{height:88px!important}
+.sheet.wtop .wz4 .rvg[data-rv=wSig]>.hint{text-align:center;color:#15803d!important;font-style:normal!important;margin-top:6px}
+/* jina la mtihani: kadi fupi katikati */
+.sheet.wtop .wz4 #wExam+.examsel{width:fit-content!important;min-width:160px;max-width:100%;justify-self:center;margin-left:auto!important;margin-right:auto!important;padding:0 40px!important}
+</style>
+<style>
+dialog.srt[open]{display:block!important}
+dialog.srt label>span{flex:1;min-width:0;text-align:left;white-space:normal}
+dialog.srt label b,dialog.srt label small{white-space:normal!important;overflow:visible!important}
+dialog.srt label small{font-weight:400}
+dialog.srt{width:min(90vw,360px);max-height:90vh;overflow:auto;margin:auto;border:0;border-radius:18px;padding:18px;background:#fff;color:#0f172a}
+dialog.srt::backdrop{background:rgba(0,12,45,.55)}
+dialog.srt h3{margin:0 0 12px;font-size:1.1rem}
+dialog.srt label{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;border:1.5px solid #d5dce6;border-radius:12px}
+dialog.srt label.dl{margin-top:14px;border-style:dashed}
+dialog.srt label.dl+button{margin-top:6px}
+dialog.srt label:has(:checked){border-color:#1d5fd1;background:#eef4ff}
+dialog.srt input{width:22px;height:22px;flex:none;accent-color:#1d5fd1}
+dialog.srt b,dialog.srt small{display:block}dialog.srt small,dialog.srt p{color:#64748b;font-size:.8rem}
+dialog.srt button{width:100%;min-height:46px;border:0;border-radius:10px;background:#1d5fd1;color:#fff;font-weight:700}
+html[data-theme=dark] dialog.srt{background:#0f172a;color:#e2e8f0}
+html[data-theme=dark] dialog.srt label:has(:checked){background:#1e293b}
+/* dirisha dogo */
+dialog.srt{width:min(82vw,290px);padding:12px;border-radius:14px}
+dialog.srt h3{margin:0 0 8px;font-size:.95rem}
+dialog.srt label{gap:9px;min-height:0;padding:7px 10px;margin:0 0 5px;border-width:1px;border-radius:9px}
+dialog.srt input{width:17px;height:17px;min-height:0;margin:0}
+dialog.srt label b{font-size:.84rem;font-weight:600;line-height:1.3}
+dialog.srt label small{display:none}
+dialog.srt label.dl{margin-top:9px}
+dialog.srt label.dl+button{margin-top:4px}
+dialog.srt button{min-height:36px;font-size:.85rem;border-radius:9px}
 </style>
 </body>
 </html>
